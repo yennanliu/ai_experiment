@@ -83,3 +83,20 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
 .details__sql-head { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); }
 pre.sql, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 pre.sql { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; overflow: auto; font-size: .82rem; margin: 4px 0 0; }
+.sidebar__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding: 0 8px; }
+.sidebar__link { color: var(--muted); text-decoration: none; font-size: .9rem; }
+.sidebar__link[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.toolbar { display: inline-flex; gap: 8px; }
+.dialog { border: 1px solid var(--border); border-radius: 12px; padding: 0; width: min(440px, 92vw); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+.dialog::backdrop { background: rgba(15, 23, 42, .35); }
+.dialog__form { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.dialog__title { margin: 0; font-size: 1.1rem; }
+.dialog__message { margin: 0; }
+.dialog__error { color: var(--danger); margin: 0; }
+.dialog__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: .85rem; color: var(--muted); }
+.field input, .field select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.trash-list { list-style: none; padding: 0; }
+.trash-item { display: flex; justify-content: space-between; align-items: center; background: var(--panel);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 8px; }
