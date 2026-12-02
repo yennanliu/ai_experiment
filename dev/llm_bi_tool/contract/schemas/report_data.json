@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/report_data.json",
+  "title": "Report data (one entry per chart, in document order)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_id",
+    "version",
+    "charts"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "integer"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "chart_id",
+              "result"
+            ],
+            "properties": {
+              "chart_id": {
+                "type": "string"
+              },
+              "result": {
+                "$ref": "query_result.json"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "chart_id",
+              "error"
+            ],
+            "properties": {
+              "chart_id": {
+                "type": "string"
+              },
+              "error": {
+                "$ref": "error.json"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

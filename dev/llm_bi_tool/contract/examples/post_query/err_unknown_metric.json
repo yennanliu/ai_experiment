@@ -1,0 +1,28 @@
+{
+  "description": "Validation error with a suggestion.",
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "query": {},
+    "body": {
+      "query_spec": {
+        "metrics": [
+          "revnue"
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "validate",
+      "code": "unknown_metric",
+      "message": "I don't have a metric called 'revnue'. Did you mean 'revenue'?",
+      "suggestions": [
+        "revenue"
+      ]
+    }
+  }
+}

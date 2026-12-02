@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/chat_request.json",
+  "title": "POST /api/chat body",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "text",
+    "context"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "report_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "report_version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "chart_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "history": {
+          "type": "array",
+          "description": "recent turns, oldest first",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "text"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "user",
+                  "assistant"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

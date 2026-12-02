@@ -1,0 +1,65 @@
+{
+  "description": "Diff v1 → v3.",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/diff",
+    "query": {
+      "from": "1",
+      "to": "3"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "report_id": 1,
+      "from": 1,
+      "to": 3,
+      "changes": [
+        {
+          "kind": "renamed",
+          "chart_id": null,
+          "detail": {
+            "from": "Sales",
+            "to": "Sales Overview"
+          }
+        },
+        {
+          "kind": "chart_changed",
+          "chart_id": "c_7f3a",
+          "detail": {
+            "title": "Revenue by region",
+            "field": "viz_spec.type",
+            "from": "bar",
+            "to": "line"
+          }
+        },
+        {
+          "kind": "chart_removed",
+          "chart_id": "c_0b77",
+          "detail": {
+            "title": "Order count",
+            "index": 1
+          }
+        },
+        {
+          "kind": "chart_added",
+          "chart_id": "c_91b0",
+          "detail": {
+            "title": "AOV",
+            "index": 1
+          }
+        },
+        {
+          "kind": "chart_added",
+          "chart_id": "c_2d44",
+          "detail": {
+            "title": "Top customers",
+            "index": 2
+          }
+        }
+      ]
+    }
+  }
+}

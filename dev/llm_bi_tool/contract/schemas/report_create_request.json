@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/report_create_request.json",
+  "title": "POST /api/reports body",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "doc": {
+      "$ref": "report_doc.json",
+      "description": "omit for an empty report"
+    },
+    "prompt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

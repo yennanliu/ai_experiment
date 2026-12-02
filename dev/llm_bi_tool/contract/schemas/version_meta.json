@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/version_meta.json",
+  "title": "Version metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "parent_version",
+    "source",
+    "prompt",
+    "change_summary",
+    "created_at",
+    "model_changed"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "parent_version": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "source": {
+      "enum": [
+        "ui",
+        "nl",
+        "restore",
+        "upgrade"
+      ]
+    },
+    "prompt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "change_summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model_changed": {
+      "type": "boolean",
+      "description": "semantic model hash differs from the current one"
+    },
+    "semantic_hash": {
+      "type": "string"
+    }
+  }
+}

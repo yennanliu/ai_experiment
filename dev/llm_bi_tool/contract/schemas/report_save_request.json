@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/report_save_request.json",
+  "title": "PUT /api/reports/{id} body",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "base_version",
+    "doc"
+  ],
+  "properties": {
+    "base_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "doc": {
+      "$ref": "report_doc.json"
+    },
+    "prompt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "description": "",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/99",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "store",
+      "code": "report_not_found",
+      "message": "Report 99 doesn't exist.",
+      "suggestions": []
+    }
+  }
+}

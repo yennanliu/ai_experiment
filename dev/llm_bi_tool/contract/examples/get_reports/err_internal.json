@@ -1,0 +1,20 @@
+{
+  "description": "",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "http",
+      "code": "internal_error",
+      "message": "Something went wrong on the server.",
+      "suggestions": []
+    }
+  }
+}

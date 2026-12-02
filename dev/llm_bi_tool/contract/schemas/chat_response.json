@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/chat_response.json",
+  "title": "POST /api/chat response",
+  "description": "Exactly one of preview / clarification / suggestions / confirm / reports / report / result / error is set, according to action.intent. Nothing is saved by /api/chat: the client saves a preview with POST /api/reports (target.report_id null) or PUT /api/reports/{id}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action",
+    "message"
+  ],
+  "properties": {
+    "action": {
+      "type": "object",
+      "required": [
+        "intent"
+      ],
+      "properties": {
+        "intent": {
+          "enum": [
+            "create_chart",
+            "update_chart",
+            "delete_chart",
+            "create_report",
+            "update_report",
+            "delete_report",
+            "list",
+            "open",
+            "ask_metric",
+            "clarify",
+            "unsupported"
+          ]
+        },
+        "report_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "chart_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "message": {
+      "type": "string",
+      "description": "assistant text shown in the chat"
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "doc",
+        "chart_id"
+      ],
+      "properties": {
+        "target": {
+          "type": "object",
+          "required": [
+            "report_id",
+            "base_version",
+            "name"
+          ],
+          "properties": {
+            "report_id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "base_version": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "doc": {
+          "$ref": "report_doc.json",
+          "description": "the full proposed document"
+        },
+        "chart_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "chart to highlight"
+        },
+        "result": {
+          "$ref": "query_result.json"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "diff.json#/properties/changes/items"
+          }
+        }
+      }
+    },
+    "clarification": {
+      "type": "object",
+      "required": [
+        "question",
+        "options"
+      ],
+      "properties": {
+        "question": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "text"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "description": "sent as the next message"
+              }
+            }
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "text"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "confirm": {
+      "type": "object",
+      "required": [
+        "kind",
+        "report_id",
+        "name",
+        "message"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "delete_report",
+            "delete_chart"
+          ]
+        },
+        "report_id": {
+          "type": "integer"
+        },
+        "base_version": {
+          "type": "integer"
+        },
+        "chart_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "report_summary.json"
+      }
+    },
+    "report": {
+      "$ref": "report.json"
+    },
+    "result": {
+      "$ref": "query_result.json"
+    },
+    "error": {
+      "$ref": "error.json"
+    }
+  }
+}

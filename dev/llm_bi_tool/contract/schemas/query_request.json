@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/query_request.json",
+  "title": "POST /api/query body",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query_spec"
+  ],
+  "properties": {
+    "query_spec": {
+      "$ref": "query_spec.json"
+    },
+    "viz_spec": {
+      "$ref": "viz_spec.json"
+    }
+  }
+}

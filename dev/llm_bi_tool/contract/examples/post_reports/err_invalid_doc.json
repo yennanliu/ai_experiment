@@ -1,0 +1,29 @@
+{
+  "description": "",
+  "request": {
+    "method": "POST",
+    "path": "/api/reports",
+    "query": {},
+    "body": {
+      "name": "Broken",
+      "doc": {
+        "name": "Broken",
+        "charts": []
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "store",
+      "code": "invalid_report_doc",
+      "message": "Chart 'c_1' has no query_spec.",
+      "suggestions": [],
+      "details": {
+        "path": "charts[0].query_spec"
+      }
+    }
+  }
+}

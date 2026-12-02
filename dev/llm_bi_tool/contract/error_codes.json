@@ -1,0 +1,200 @@
+{
+  "errors": {
+    "invalid_shape": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "The request isn't in the expected shape."
+    },
+    "unknown_metric": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That metric doesn't exist."
+    },
+    "unknown_dimension": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That dimension doesn't exist."
+    },
+    "metric_unavailable": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That metric or dimension is unavailable right now."
+    },
+    "too_many_dimensions": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "At most 2 dimensions (plus time) are supported."
+    },
+    "incompatible_metrics": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "These metrics can't be combined in one chart."
+    },
+    "no_join_path": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "This metric can't be split by that dimension."
+    },
+    "fanout_join": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "This split would count rows more than once."
+    },
+    "unknown_filter_field": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Filters can only use dimensions."
+    },
+    "bad_filter_values": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Wrong number of values for this filter."
+    },
+    "op_not_allowed_for_type": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That comparison doesn't work for this field type."
+    },
+    "bad_value_type": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "A filter value has the wrong type."
+    },
+    "unknown_value": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "A filter value doesn't exist in the data."
+    },
+    "no_time_column": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "This metric has no time column to group or filter by."
+    },
+    "unknown_time_range": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That time range isn't recognised."
+    },
+    "invalid_time_range": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "The time range is invalid."
+    },
+    "too_many_points": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Too many points to chart; try a coarser grain."
+    },
+    "sort_field_not_selected": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "You can only sort by selected fields."
+    },
+    "transform_invalid": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That transform can't be applied."
+    },
+    "transform_needs_time": {
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Period-over-period needs a time grain."
+    },
+    "compile_failed": {
+      "stage": "compile",
+      "http_status": 500,
+      "message": "The query couldn't be built. This is a bug and was logged."
+    },
+    "guard_rejected": {
+      "stage": "guard",
+      "http_status": 500,
+      "message": "The generated SQL failed a safety check. This is a bug and was logged."
+    },
+    "query_timeout": {
+      "stage": "execute",
+      "http_status": 504,
+      "message": "The query took too long; try a coarser grain or shorter range."
+    },
+    "sqlite_error": {
+      "stage": "execute",
+      "http_status": 500,
+      "message": "The database returned an error."
+    },
+    "report_not_found": {
+      "stage": "store",
+      "http_status": 404,
+      "message": "That report doesn't exist."
+    },
+    "version_not_found": {
+      "stage": "store",
+      "http_status": 404,
+      "message": "That version doesn't exist."
+    },
+    "chart_not_found": {
+      "stage": "store",
+      "http_status": 404,
+      "message": "That chart doesn't exist in this report."
+    },
+    "version_conflict": {
+      "stage": "store",
+      "http_status": 409,
+      "message": "This report changed elsewhere."
+    },
+    "duplicate_report_name": {
+      "stage": "store",
+      "http_status": 409,
+      "message": "A report with this name already exists."
+    },
+    "invalid_report_doc": {
+      "stage": "store",
+      "http_status": 400,
+      "message": "The report document is invalid."
+    },
+    "llm_unavailable": {
+      "stage": "nl",
+      "http_status": 503,
+      "message": "The assistant is unavailable right now. Saved reports still work."
+    },
+    "llm_invalid_output": {
+      "stage": "nl",
+      "http_status": 502,
+      "message": "The assistant couldn't produce a valid query."
+    },
+    "malformed_request": {
+      "stage": "http",
+      "http_status": 422,
+      "message": "The request body is malformed."
+    },
+    "internal_error": {
+      "stage": "http",
+      "http_status": 500,
+      "message": "Something went wrong on the server."
+    }
+  },
+  "warnings": {
+    "empty_result": {
+      "stage": "check",
+      "message": "No data for this range and filters."
+    },
+    "null_values": {
+      "stage": "check",
+      "message": "Some values are missing (shown as —)."
+    },
+    "share_over_100": {
+      "stage": "check",
+      "message": "A share is above 100%."
+    },
+    "duplicate_keys": {
+      "stage": "check",
+      "message": "Some groups appear more than once."
+    },
+    "reconciliation_mismatch": {
+      "stage": "check",
+      "message": "Group totals don't add up to the overall total."
+    },
+    "truncated": {
+      "stage": "check",
+      "message": "Only the first rows are shown."
+    }
+  }
+}

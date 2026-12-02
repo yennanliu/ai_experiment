@@ -1,0 +1,60 @@
+{
+  "description": "Move + filter + title change.",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/diff",
+    "query": {
+      "from": "2",
+      "to": "3"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "report_id": 1,
+      "from": 2,
+      "to": 3,
+      "changes": [
+        {
+          "kind": "chart_moved",
+          "chart_id": "c_91b0",
+          "detail": {
+            "title": "AOV",
+            "from_index": 0,
+            "to_index": 1
+          }
+        },
+        {
+          "kind": "chart_changed",
+          "chart_id": "c_7f3a",
+          "detail": {
+            "title": "Revenue by region",
+            "field": "query_spec.filters",
+            "from": [],
+            "to": [
+              {
+                "field": "region",
+                "op": "=",
+                "values": [
+                  "North"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "chart_changed",
+          "chart_id": "c_7f3a",
+          "detail": {
+            "title": "Revenue by region",
+            "field": "title",
+            "from": "Revenue",
+            "to": "Revenue by region"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "description": "",
+  "request": {
+    "method": "POST",
+    "path": "/api/reports",
+    "query": {},
+    "body": {
+      "name": "Sales Overview"
+    }
+  },
+  "response": {
+    "status": 409,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "store",
+      "code": "duplicate_report_name",
+      "message": "A report called 'Sales Overview' already exists.",
+      "suggestions": [
+        "Sales Overview (2)"
+      ]
+    }
+  }
+}

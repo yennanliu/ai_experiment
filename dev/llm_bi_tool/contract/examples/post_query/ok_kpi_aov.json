@@ -1,0 +1,86 @@
+{
+  "description": "KPI tile with period-over-period comparison.",
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "query": {},
+    "body": {
+      "query_spec": {
+        "metrics": [
+          "aov"
+        ],
+        "time": {
+          "grain": "month",
+          "range": "last_month"
+        }
+      },
+      "viz_spec": {
+        "type": "kpi",
+        "y": [
+          "aov"
+        ],
+        "compare": "period_over_period"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "columns": [
+        {
+          "name": "aov",
+          "role": "metric",
+          "type": "number",
+          "format": "currency",
+          "unit": "TWD",
+          "label": "AOV"
+        }
+      ],
+      "rows": [
+        [
+          1532.4
+        ]
+      ],
+      "interpretation": "Average order value (paid orders), 2026-11-01 → 2026-11-30, compared with 2026-10-01 → 2026-10-31",
+      "sql": "SELECT SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) * 1.0\n  / NULLIF(COUNT(DISTINCT CASE WHEN orders.status = 'paid' THEN orders.id END), 0) AS aov\nFROM orders\nWHERE orders.created_at >= :start AND orders.created_at < :end\nLIMIT 1000",
+      "params": {
+        "start": "2026-11-01",
+        "end": "2026-12-01"
+      },
+      "metrics_used": [
+        {
+          "name": "aov",
+          "description": "Average order value = revenue / order_count",
+          "sql": "revenue / NULLIF(order_count, 0)"
+        },
+        {
+          "name": "revenue",
+          "description": "Sum of paid order amounts, in TWD",
+          "sql": "SUM(orders.amount) WHERE orders.status = 'paid'"
+        },
+        {
+          "name": "order_count",
+          "description": "Number of paid orders",
+          "sql": "COUNT(DISTINCT orders.id) WHERE orders.status = 'paid'"
+        }
+      ],
+      "filters_applied": [],
+      "time_range": {
+        "grain": null,
+        "start": "2026-11-01",
+        "end": "2026-12-01"
+      },
+      "comparison": {
+        "previous": 1488.1,
+        "start": "2026-10-01",
+        "end": "2026-11-01"
+      },
+      "warnings": [],
+      "as_of": "2026-12-02T10:00:00+08:00",
+      "row_count": 1,
+      "truncated": false,
+      "duration_ms": 6
+    }
+  }
+}

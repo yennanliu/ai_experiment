@@ -1,0 +1,39 @@
+{
+  "description": "Not in the semantic layer: suggested metrics as chips.",
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "query": {},
+    "body": {
+      "text": "NPS by region",
+      "context": {
+        "report_id": null,
+        "chart_id": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "action": {
+        "intent": "unsupported"
+      },
+      "message": "I don't have an NPS metric. These are the closest ones:",
+      "suggestions": [
+        {
+          "name": "revenue",
+          "label": "Revenue",
+          "description": "Sum of paid order amounts, in TWD",
+          "text": "revenue by region"
+        },
+        {
+          "name": "order_count",
+          "label": "Order count",
+          "description": "Number of paid orders",
+          "text": "order count by region"
+        }
+      ]
+    }
+  }
+}

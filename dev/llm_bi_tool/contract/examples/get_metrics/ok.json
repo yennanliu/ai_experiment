@@ -1,0 +1,175 @@
+{
+  "description": "Catalog with one unavailable metric and one unavailable dimension.",
+  "request": {
+    "method": "GET",
+    "path": "/api/metrics",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "semantic_version": 3,
+      "semantic_hash": "d4e5f6",
+      "metrics": [
+        {
+          "name": "revenue",
+          "label": "Revenue",
+          "type": "simple",
+          "table": "orders",
+          "description": "Sum of paid order amounts, in TWD",
+          "sql": "SUM(orders.amount)",
+          "filters": [
+            "orders.status = 'paid'"
+          ],
+          "format": "currency",
+          "additive": true,
+          "aliases": [
+            "sales"
+          ],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "order_count",
+          "label": "Order count",
+          "type": "simple",
+          "table": "orders",
+          "description": "Number of paid orders",
+          "sql": "COUNT(DISTINCT orders.id)",
+          "filters": [
+            "orders.status = 'paid'"
+          ],
+          "format": "integer",
+          "additive": true,
+          "aliases": [
+            "orders"
+          ],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "aov",
+          "label": "Average order value",
+          "type": "ratio",
+          "table": "orders",
+          "description": "Average order value = revenue / order_count",
+          "sql": "revenue / NULLIF(order_count, 0)",
+          "filters": [],
+          "format": "currency",
+          "additive": false,
+          "aliases": [],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "avg_orders_per_customer",
+          "label": "Avg orders per customer",
+          "type": "simple",
+          "table": "customer_stats",
+          "description": "Average number of paid orders per customer who has ordered",
+          "sql": "AVG(customer_stats.paid_orders)",
+          "filters": [],
+          "format": "number",
+          "additive": false,
+          "aliases": [],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "gross_margin",
+          "label": "Gross margin",
+          "type": "simple",
+          "table": "order_items",
+          "description": "Revenue minus product cost, in TWD",
+          "sql": "SUM(order_items.price - order_items.cost)",
+          "filters": [],
+          "format": "currency",
+          "additive": true,
+          "aliases": [],
+          "available": false,
+          "unavailable_reason": "Column order_items.cost not found in data.db"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "region",
+          "label": "Region",
+          "table": "customers",
+          "type": "string",
+          "description": "Customer's sales region",
+          "sql": "customers.region",
+          "sample_values": [
+            "East",
+            "North",
+            "South"
+          ],
+          "aliases": [],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "status",
+          "label": "Order status",
+          "table": "orders",
+          "type": "string",
+          "description": "Order status",
+          "sql": "orders.status",
+          "sample_values": [
+            "cancelled",
+            "paid",
+            "refunded"
+          ],
+          "aliases": [],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "customer_name",
+          "label": "Customer",
+          "table": "customers",
+          "type": "string",
+          "description": "Customer name",
+          "sql": "customers.name",
+          "aliases": [],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "price_band",
+          "label": "Price band",
+          "table": "orders",
+          "type": "string",
+          "description": "Order size bucket: small < 500 ≤ medium < 2000 ≤ large",
+          "sql": "CASE WHEN orders.amount < 500 THEN 'small' WHEN orders.amount < 2000 THEN 'medium' ELSE 'large' END",
+          "aliases": [],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "cohort_month",
+          "label": "Cohort month",
+          "table": "customer_stats",
+          "type": "string",
+          "description": "Month of the customer's first paid order",
+          "sql": "strftime('%Y-%m', customer_stats.first_order_at)",
+          "aliases": [],
+          "available": true,
+          "unavailable_reason": null
+        },
+        {
+          "name": "product_category",
+          "label": "Product category",
+          "table": "products",
+          "type": "string",
+          "description": "Product category",
+          "sql": "products.category",
+          "aliases": [],
+          "available": false,
+          "unavailable_reason": "Table products not found in data.db"
+        }
+      ]
+    }
+  }
+}

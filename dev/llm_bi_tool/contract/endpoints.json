@@ -1,0 +1,238 @@
+{
+  "post_chat": {
+    "method": "POST",
+    "path": "/api/chat",
+    "request": "chat_request.json",
+    "response": "chat_response.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "llm_unavailable",
+      "llm_invalid_output",
+      "malformed_request"
+    ],
+    "summary": "Natural-language request → action. Never saves."
+  },
+  "post_query": {
+    "method": "POST",
+    "path": "/api/query",
+    "request": "query_request.json",
+    "response": "query_result.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "invalid_shape",
+      "unknown_metric",
+      "unknown_dimension",
+      "metric_unavailable",
+      "too_many_dimensions",
+      "incompatible_metrics",
+      "no_join_path",
+      "fanout_join",
+      "unknown_filter_field",
+      "bad_filter_values",
+      "op_not_allowed_for_type",
+      "bad_value_type",
+      "unknown_value",
+      "no_time_column",
+      "unknown_time_range",
+      "invalid_time_range",
+      "too_many_points",
+      "sort_field_not_selected",
+      "transform_invalid",
+      "transform_needs_time",
+      "compile_failed",
+      "guard_rejected",
+      "query_timeout",
+      "sqlite_error",
+      "malformed_request"
+    ],
+    "summary": "Run a query spec directly."
+  },
+  "get_metrics": {
+    "method": "GET",
+    "path": "/api/metrics",
+    "request": null,
+    "response": "metric_catalog.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "internal_error"
+    ],
+    "summary": "Metric & dimension catalog, incl. unavailable items and reason."
+  },
+  "get_schema": {
+    "method": "GET",
+    "path": "/api/schema",
+    "request": null,
+    "response": "schema_info.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "internal_error"
+    ],
+    "summary": "Introspected data-source schema."
+  },
+  "get_reports": {
+    "method": "GET",
+    "path": "/api/reports",
+    "request": null,
+    "response": "report_list.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "internal_error"
+    ],
+    "summary": "List active reports; ?deleted=true lists the trash."
+  },
+  "post_reports": {
+    "method": "POST",
+    "path": "/api/reports",
+    "request": "report_create_request.json",
+    "response": "report.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "duplicate_report_name",
+      "invalid_report_doc",
+      "malformed_request"
+    ],
+    "summary": "Create a report (version 1). 201."
+  },
+  "get_reports_id": {
+    "method": "GET",
+    "path": "/api/reports/{id}",
+    "request": null,
+    "response": "report.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found"
+    ],
+    "summary": "Current version document."
+  },
+  "put_reports_id": {
+    "method": "PUT",
+    "path": "/api/reports/{id}",
+    "request": "report_save_request.json",
+    "response": "report.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found",
+      "version_conflict",
+      "duplicate_report_name",
+      "invalid_report_doc",
+      "malformed_request"
+    ],
+    "summary": "Save a new version; 409 version_conflict if base_version is stale."
+  },
+  "delete_reports_id": {
+    "method": "DELETE",
+    "path": "/api/reports/{id}",
+    "request": null,
+    "response": "report_summary.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found"
+    ],
+    "summary": "Soft delete."
+  },
+  "post_reports_id_undelete": {
+    "method": "POST",
+    "path": "/api/reports/{id}/undelete",
+    "request": null,
+    "response": "report_summary.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found",
+      "duplicate_report_name"
+    ],
+    "summary": "Restore a deleted report."
+  },
+  "get_reports_id_data": {
+    "method": "GET",
+    "path": "/api/reports/{id}/data",
+    "request": null,
+    "response": "report_data.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found"
+    ],
+    "summary": "Run every chart of the current version; per-chart result or error."
+  },
+  "get_reports_id_versions": {
+    "method": "GET",
+    "path": "/api/reports/{id}/versions",
+    "request": null,
+    "response": "version_list.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found"
+    ],
+    "summary": "Version list, newest first."
+  },
+  "get_reports_id_versions_v": {
+    "method": "GET",
+    "path": "/api/reports/{id}/versions/{v}",
+    "request": null,
+    "response": "report.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found",
+      "version_not_found"
+    ],
+    "summary": "One version's document (read-only)."
+  },
+  "post_reports_id_versions_v_restore": {
+    "method": "POST",
+    "path": "/api/reports/{id}/versions/{v}/restore",
+    "request": null,
+    "response": "report.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found",
+      "version_not_found"
+    ],
+    "summary": "Restore version v as a new version."
+  },
+  "get_reports_id_diff": {
+    "method": "GET",
+    "path": "/api/reports/{id}/diff",
+    "request": null,
+    "response": "diff.json",
+    "response_content_type": "application/json",
+    "errors": [
+      "report_not_found",
+      "version_not_found",
+      "malformed_request"
+    ],
+    "summary": "Diff of two versions: ?from=&to=."
+  },
+  "get_reports_id_charts_chart_id_csv": {
+    "method": "GET",
+    "path": "/api/reports/{id}/charts/{chart_id}/csv",
+    "request": null,
+    "response": null,
+    "response_content_type": "text/csv",
+    "errors": [
+      "report_not_found",
+      "chart_not_found",
+      "invalid_shape",
+      "unknown_metric",
+      "unknown_dimension",
+      "metric_unavailable",
+      "too_many_dimensions",
+      "incompatible_metrics",
+      "no_join_path",
+      "fanout_join",
+      "unknown_filter_field",
+      "bad_filter_values",
+      "op_not_allowed_for_type",
+      "bad_value_type",
+      "unknown_value",
+      "no_time_column",
+      "unknown_time_range",
+      "invalid_time_range",
+      "too_many_points",
+      "sort_field_not_selected",
+      "transform_invalid",
+      "transform_needs_time",
+      "query_timeout",
+      "sqlite_error"
+    ],
+    "summary": "One chart's result as text/csv (attachment)."
+  }
+}

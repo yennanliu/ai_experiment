@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/version_list.json",
+  "title": "Version list (newest first)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_id",
+    "versions"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "integer"
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "$ref": "version_meta.json"
+      }
+    }
+  }
+}

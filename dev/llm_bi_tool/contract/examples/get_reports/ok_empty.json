@@ -1,0 +1,16 @@
+{
+  "description": "No reports yet.",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "reports": []
+    }
+  }
+}

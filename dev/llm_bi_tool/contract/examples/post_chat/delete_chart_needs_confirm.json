@@ -1,0 +1,36 @@
+{
+  "description": "Confirm → PUT /api/reports/1 with the chart removed.",
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "query": {},
+    "body": {
+      "text": "remove the AOV tile",
+      "context": {
+        "report_id": 1,
+        "report_version": 3,
+        "chart_id": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "action": {
+        "intent": "delete_chart",
+        "report_id": 1,
+        "chart_id": "c_91b0"
+      },
+      "message": "Remove the chart 'AOV' from 'Sales Overview'?",
+      "confirm": {
+        "kind": "delete_chart",
+        "report_id": 1,
+        "base_version": 3,
+        "chart_id": "c_91b0",
+        "name": "AOV",
+        "message": "Remove the chart 'AOV' from 'Sales Overview'?"
+      }
+    }
+  }
+}

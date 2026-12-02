@@ -1,0 +1,38 @@
+{
+  "description": "Ambiguous: clickable options are sent as the next message.",
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "query": {},
+    "body": {
+      "text": "show sales",
+      "context": {
+        "report_id": null,
+        "chart_id": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "action": {
+        "intent": "clarify"
+      },
+      "message": "Do you mean revenue or number of orders?",
+      "clarification": {
+        "question": "Do you mean revenue or number of orders?",
+        "options": [
+          {
+            "label": "Revenue",
+            "text": "show revenue"
+          },
+          {
+            "label": "Order count",
+            "text": "show order count"
+          }
+        ]
+      }
+    }
+  }
+}

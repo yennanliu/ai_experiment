@@ -1,0 +1,28 @@
+{
+  "description": "Still invalid after one repair attempt.",
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "query": {},
+    "body": {
+      "text": "revenue by country",
+      "context": {
+        "report_id": null,
+        "chart_id": null
+      }
+    }
+  },
+  "response": {
+    "status": 502,
+    "content_type": "application/json",
+    "body": {
+      "status": "error",
+      "stage": "nl",
+      "code": "llm_invalid_output",
+      "message": "I couldn't turn that into a valid query: there's no dimension called 'country'.",
+      "suggestions": [
+        "region"
+      ]
+    }
+  }
+}

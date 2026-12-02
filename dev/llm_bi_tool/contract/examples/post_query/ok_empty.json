@@ -1,0 +1,106 @@
+{
+  "description": "No rows: must show 'No data for …', never an empty chart or 0.",
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "query": {},
+    "body": {
+      "query_spec": {
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "filters": [
+          {
+            "field": "region",
+            "op": "=",
+            "values": [
+              "East"
+            ]
+          }
+        ],
+        "time": {
+          "grain": "month",
+          "range": "last_3_months"
+        }
+      },
+      "viz_spec": {
+        "type": "line",
+        "x": "month",
+        "y": [
+          "revenue"
+        ],
+        "series": "region"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "columns": [
+        {
+          "name": "month",
+          "role": "time",
+          "type": "date",
+          "grain": "month",
+          "label": "Month"
+        },
+        {
+          "name": "region",
+          "role": "dimension",
+          "type": "string",
+          "label": "Region"
+        },
+        {
+          "name": "revenue",
+          "role": "metric",
+          "type": "number",
+          "format": "currency",
+          "unit": "TWD",
+          "label": "Revenue"
+        }
+      ],
+      "rows": [],
+      "interpretation": "Revenue (paid orders only) for region = East, grouped by month, 2026-09-01 → 2026-11-30",
+      "sql": "SELECT strftime('%Y-%m-01', orders.created_at) AS month,\n       COALESCE(customers.region, '(unknown)') AS region,\n       SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue\nFROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE orders.created_at >= :start AND orders.created_at < :end\nGROUP BY 1, 2\nORDER BY 1\nLIMIT 1000",
+      "params": {
+        "start": "2026-06-01",
+        "end": "2026-12-01"
+      },
+      "metrics_used": [
+        {
+          "name": "revenue",
+          "description": "Sum of paid order amounts, in TWD",
+          "sql": "SUM(orders.amount) WHERE orders.status = 'paid'"
+        }
+      ],
+      "filters_applied": [
+        {
+          "field": "region",
+          "op": "=",
+          "values": [
+            "East"
+          ]
+        }
+      ],
+      "time_range": {
+        "grain": "month",
+        "start": "2026-09-01",
+        "end": "2026-12-01"
+      },
+      "warnings": [
+        {
+          "code": "empty_result",
+          "message": "No data for 2026-09-01 → 2026-12-01 with these filters."
+        }
+      ],
+      "as_of": "2026-12-02T10:00:00+08:00",
+      "row_count": 0,
+      "truncated": false,
+      "duration_ms": 14
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/diff.json",
+  "title": "Report diff",
+  "description": "Structural diff of two report versions. detail fields by kind: renamed {from,to}; chart_added {title,index}; chart_removed {title,index}; chart_moved {title,from_index,to_index}; chart_changed {title,field,from,to} where field is a dotted path such as viz_spec.type.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_id",
+    "from",
+    "to",
+    "changes"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "integer"
+    },
+    "from": {
+      "type": "integer"
+    },
+    "to": {
+      "type": "integer"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "chart_id",
+          "detail"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "chart_added",
+              "chart_removed",
+              "chart_moved",
+              "chart_changed",
+              "renamed"
+            ]
+          },
+          "chart_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "object"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "renamed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "detail": {
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "chart_added"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "detail": {
+                  "required": [
+                    "title",
+                    "index"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "chart_removed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "detail": {
+                  "required": [
+                    "title",
+                    "index"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "chart_moved"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "detail": {
+                  "required": [
+                    "title",
+                    "from_index",
+                    "to_index"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "chart_changed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "detail": {
+                  "required": [
+                    "title",
+                    "field",
+                    "from",
+                    "to"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

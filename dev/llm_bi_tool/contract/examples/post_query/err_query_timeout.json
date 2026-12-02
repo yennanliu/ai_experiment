@@ -1,0 +1,33 @@
+{
+  "description": "Executor timeout.",
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "query": {},
+    "body": {
+      "query_spec": {
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "customer_name"
+        ],
+        "time": {
+          "grain": "day",
+          "range": "last_year"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 504,
+    "content_type": "application/json",
+    "body": {
+      "status": "error",
+      "stage": "execute",
+      "code": "query_timeout",
+      "message": "The query took longer than 10 s and was cancelled. Try a coarser grain or a shorter range.",
+      "suggestions": []
+    }
+  }
+}

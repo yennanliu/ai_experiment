@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/error.json",
+  "title": "Error",
+  "description": "Every non-2xx JSON response (tech design §8). code is a key of error_codes.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "stage",
+    "code",
+    "message",
+    "suggestions"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "rejected",
+        "error"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "validate",
+        "compile",
+        "guard",
+        "execute",
+        "store",
+        "nl",
+        "http"
+      ]
+    },
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "details": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "description": "",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/2/data",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "report_id": 2,
+      "version": 1,
+      "charts": [
+        {
+          "chart_id": "c_5e10",
+          "result": {
+            "columns": [
+              {
+                "name": "status",
+                "role": "dimension",
+                "type": "string",
+                "label": "Status"
+              },
+              {
+                "name": "order_count",
+                "role": "metric",
+                "type": "number",
+                "format": "integer",
+                "label": "Orders"
+              }
+            ],
+            "rows": [
+              [
+                "paid",
+                1240
+              ],
+              [
+                "refunded",
+                61
+              ],
+              [
+                "cancelled",
+                38
+              ]
+            ],
+            "interpretation": "Number of orders by status, 2026-11-01 → 2026-11-30",
+            "sql": "SELECT orders.status AS status, COUNT(DISTINCT orders.id) AS order_count\nFROM orders\nWHERE orders.created_at >= :start AND orders.created_at < :end\nGROUP BY 1\nLIMIT 1000",
+            "params": {
+              "start": "2026-11-01",
+              "end": "2026-12-01"
+            },
+            "metrics_used": [
+              {
+                "name": "order_count",
+                "description": "Number of paid orders",
+                "sql": "COUNT(DISTINCT orders.id) WHERE orders.status = 'paid'"
+              }
+            ],
+            "filters_applied": [],
+            "time_range": {
+              "grain": null,
+              "start": "2026-11-01",
+              "end": "2026-12-01"
+            },
+            "warnings": [],
+            "as_of": "2026-12-02T10:00:00+08:00",
+            "row_count": 3,
+            "truncated": false,
+            "duration_ms": 4
+          }
+        }
+      ]
+    }
+  }
+}

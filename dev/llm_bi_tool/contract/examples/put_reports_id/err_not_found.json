@@ -1,0 +1,97 @@
+{
+  "description": "",
+  "request": {
+    "method": "PUT",
+    "path": "/api/reports/99",
+    "query": {},
+    "body": {
+      "base_version": 1,
+      "doc": {
+        "name": "Sales Overview",
+        "description": "Monthly sales health",
+        "charts": [
+          {
+            "id": "c_7f3a",
+            "title": "Revenue by region",
+            "query_spec": {
+              "metrics": [
+                "revenue"
+              ],
+              "dimensions": [
+                "region"
+              ],
+              "time": {
+                "grain": "month",
+                "range": "last_6_months"
+              }
+            },
+            "viz_spec": {
+              "type": "line",
+              "x": "month",
+              "y": [
+                "revenue"
+              ],
+              "series": "region"
+            }
+          },
+          {
+            "id": "c_91b0",
+            "title": "AOV",
+            "query_spec": {
+              "metrics": [
+                "aov"
+              ],
+              "time": {
+                "grain": "month",
+                "range": "last_month"
+              }
+            },
+            "viz_spec": {
+              "type": "kpi",
+              "y": [
+                "aov"
+              ],
+              "compare": "period_over_period"
+            }
+          },
+          {
+            "id": "c_2d44",
+            "title": "Top customers",
+            "query_spec": {
+              "metrics": [
+                "revenue"
+              ],
+              "dimensions": [
+                "customer_name"
+              ],
+              "time": {
+                "range": "last_3_months"
+              },
+              "sort": [
+                {
+                  "field": "revenue",
+                  "dir": "desc"
+                }
+              ],
+              "limit": 5
+            },
+            "viz_spec": {
+              "type": "table"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "store",
+      "code": "report_not_found",
+      "message": "Report 99 doesn't exist.",
+      "suggestions": []
+    }
+  }
+}

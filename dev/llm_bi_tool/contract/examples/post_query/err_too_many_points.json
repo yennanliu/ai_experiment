@@ -1,0 +1,33 @@
+{
+  "description": "Too fine a grain.",
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "query": {},
+    "body": {
+      "query_spec": {
+        "metrics": [
+          "revenue"
+        ],
+        "time": {
+          "grain": "day",
+          "range": "last_5_years"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "validate",
+      "code": "too_many_points",
+      "message": "About 1,826 points is too many to chart. Try grain 'week' or 'month'.",
+      "suggestions": [
+        "week",
+        "month"
+      ]
+    }
+  }
+}

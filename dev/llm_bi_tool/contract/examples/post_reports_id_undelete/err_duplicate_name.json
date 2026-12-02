@@ -1,0 +1,20 @@
+{
+  "description": "",
+  "request": {
+    "method": "POST",
+    "path": "/api/reports/3/undelete",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 409,
+    "content_type": "application/json",
+    "body": {
+      "status": "rejected",
+      "stage": "store",
+      "code": "duplicate_report_name",
+      "message": "An active report is already called 'Churn (old)'. Rename it first.",
+      "suggestions": []
+    }
+  }
+}

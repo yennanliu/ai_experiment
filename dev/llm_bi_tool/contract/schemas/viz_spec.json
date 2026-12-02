@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/viz_spec.json",
+  "title": "Visualization spec",
+  "description": "How a chart is drawn. x/y/series name result columns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "line",
+        "bar",
+        "pie",
+        "table",
+        "kpi"
+      ]
+    },
+    "x": {
+      "type": "string"
+    },
+    "y": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "series": {
+      "type": "string",
+      "description": "dimension column that splits data into series"
+    },
+    "stacked": {
+      "type": "boolean"
+    },
+    "compare": {
+      "enum": [
+        "period_over_period",
+        null
+      ]
+    },
+    "options": {
+      "type": "object"
+    }
+  }
+}

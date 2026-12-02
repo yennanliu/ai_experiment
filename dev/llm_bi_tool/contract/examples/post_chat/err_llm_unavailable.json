@@ -1,0 +1,26 @@
+{
+  "description": "LLM down.",
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "query": {},
+    "body": {
+      "text": "revenue by region",
+      "context": {
+        "report_id": null,
+        "chart_id": null
+      }
+    }
+  },
+  "response": {
+    "status": 503,
+    "content_type": "application/json",
+    "body": {
+      "status": "error",
+      "stage": "nl",
+      "code": "llm_unavailable",
+      "message": "The assistant is unavailable right now (timeout). Saved reports and buttons still work.",
+      "suggestions": []
+    }
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/contract/schemas/query_result.json",
+  "title": "Query result",
+  "description": "Result of running one query spec. Rows are arrays in column order; null = no value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "columns",
+    "rows",
+    "interpretation",
+    "sql",
+    "warnings",
+    "as_of",
+    "row_count",
+    "truncated"
+  ],
+  "properties": {
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "time",
+              "dimension",
+              "metric"
+            ]
+          },
+          "type": {
+            "enum": [
+              "string",
+              "number",
+              "date"
+            ]
+          },
+          "format": {
+            "enum": [
+              "currency",
+              "percent",
+              "integer",
+              "number"
+            ]
+          },
+          "grain": {
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array"
+      }
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "sql": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object"
+    },
+    "metrics_used": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "sql"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "filters_applied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "op"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "=",
+              "!=",
+              "in",
+              "not in",
+              ">",
+              ">=",
+              "<",
+              "<=",
+              "between",
+              "is null"
+            ]
+          },
+          "values": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "time_range": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "grain": {
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "quarter",
+                "year",
+                null
+              ]
+            },
+            "start": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        }
+      ]
+    },
+    "comparison": {
+      "type": "object",
+      "description": "KPI period-over-period: previous period value",
+      "required": [
+        "previous",
+        "start",
+        "end"
+      ],
+      "properties": {
+        "previous": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "warning.json"
+      }
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "row_limit": {
+      "type": "integer"
+    },
+    "duration_ms": {
+      "type": "integer"
+    }
+  }
+}

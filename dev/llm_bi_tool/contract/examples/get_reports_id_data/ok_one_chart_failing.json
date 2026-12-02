@@ -1,0 +1,246 @@
+{
+  "description": "One chart fails; the others still render.",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/data",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "report_id": 1,
+      "version": 3,
+      "charts": [
+        {
+          "chart_id": "c_7f3a",
+          "result": {
+            "columns": [
+              {
+                "name": "month",
+                "role": "time",
+                "type": "date",
+                "grain": "month",
+                "label": "Month"
+              },
+              {
+                "name": "region",
+                "role": "dimension",
+                "type": "string",
+                "label": "Region"
+              },
+              {
+                "name": "revenue",
+                "role": "metric",
+                "type": "number",
+                "format": "currency",
+                "unit": "TWD",
+                "label": "Revenue"
+              }
+            ],
+            "rows": [
+              [
+                "2026-06-01",
+                "North",
+                412000
+              ],
+              [
+                "2026-06-01",
+                "South",
+                305500
+              ],
+              [
+                "2026-06-01",
+                "(unknown)",
+                8200
+              ],
+              [
+                "2026-07-01",
+                "North",
+                435500
+              ],
+              [
+                "2026-07-01",
+                "South",
+                317300
+              ],
+              [
+                "2026-07-01",
+                "(unknown)",
+                8600
+              ],
+              [
+                "2026-08-01",
+                "North",
+                459000
+              ],
+              [
+                "2026-08-01",
+                "South",
+                329100
+              ],
+              [
+                "2026-08-01",
+                "(unknown)",
+                null
+              ],
+              [
+                "2026-09-01",
+                "North",
+                482500
+              ],
+              [
+                "2026-09-01",
+                "South",
+                340900
+              ],
+              [
+                "2026-09-01",
+                "(unknown)",
+                9400
+              ],
+              [
+                "2026-10-01",
+                "North",
+                506000
+              ],
+              [
+                "2026-10-01",
+                "South",
+                352700
+              ],
+              [
+                "2026-10-01",
+                "(unknown)",
+                9800
+              ],
+              [
+                "2026-11-01",
+                "North",
+                529500
+              ],
+              [
+                "2026-11-01",
+                "South",
+                364500
+              ],
+              [
+                "2026-11-01",
+                "(unknown)",
+                10200
+              ]
+            ],
+            "interpretation": "Revenue (paid orders only) by region, grouped by month, 2026-06-01 → 2026-11-30",
+            "sql": "SELECT strftime('%Y-%m-01', orders.created_at) AS month,\n       COALESCE(customers.region, '(unknown)') AS region,\n       SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue\nFROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE orders.created_at >= :start AND orders.created_at < :end\nGROUP BY 1, 2\nORDER BY 1\nLIMIT 1000",
+            "params": {
+              "start": "2026-06-01",
+              "end": "2026-12-01"
+            },
+            "metrics_used": [
+              {
+                "name": "revenue",
+                "description": "Sum of paid order amounts, in TWD",
+                "sql": "SUM(orders.amount) WHERE orders.status = 'paid'"
+              }
+            ],
+            "filters_applied": [],
+            "time_range": {
+              "grain": "month",
+              "start": "2026-06-01",
+              "end": "2026-12-01"
+            },
+            "warnings": [
+              {
+                "code": "null_values",
+                "column": "revenue",
+                "message": "1 value of revenue is empty (shown as a gap, not 0)."
+              }
+            ],
+            "as_of": "2026-12-02T10:00:00+08:00",
+            "row_count": 18,
+            "truncated": false,
+            "duration_ms": 14
+          }
+        },
+        {
+          "chart_id": "c_91b0",
+          "error": {
+            "status": "rejected",
+            "stage": "validate",
+            "code": "metric_unavailable",
+            "message": "Metric 'aov' is unavailable: column orders.amount not found in data.db.",
+            "suggestions": []
+          }
+        },
+        {
+          "chart_id": "c_2d44",
+          "result": {
+            "columns": [
+              {
+                "name": "customer_name",
+                "role": "dimension",
+                "type": "string",
+                "label": "Customer"
+              },
+              {
+                "name": "revenue",
+                "role": "metric",
+                "type": "number",
+                "format": "currency",
+                "unit": "TWD",
+                "label": "Revenue"
+              }
+            ],
+            "rows": [
+              [
+                "Chen Trading",
+                98000
+              ],
+              [
+                "Lin & Co",
+                88900
+              ],
+              [
+                "Wang Foods",
+                79800
+              ],
+              [
+                "Huang Tech",
+                70700
+              ],
+              [
+                "Wu Retail",
+                61600
+              ]
+            ],
+            "interpretation": "Revenue (paid orders only) by customer, 2026-09-01 → 2026-11-30, top 5 by revenue",
+            "sql": "SELECT customers.name AS customer_name,\n       SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue\nFROM orders\nLEFT JOIN customers ON orders.customer_id = customers.id\nWHERE orders.created_at >= :start AND orders.created_at < :end\nGROUP BY 1\nORDER BY revenue DESC\nLIMIT 5",
+            "params": {
+              "start": "2026-09-01",
+              "end": "2026-12-01"
+            },
+            "metrics_used": [
+              {
+                "name": "revenue",
+                "description": "Sum of paid order amounts, in TWD",
+                "sql": "SUM(orders.amount) WHERE orders.status = 'paid'"
+              }
+            ],
+            "filters_applied": [],
+            "time_range": {
+              "grain": null,
+              "start": "2026-09-01",
+              "end": "2026-12-01"
+            },
+            "warnings": [],
+            "as_of": "2026-12-02T10:00:00+08:00",
+            "row_count": 5,
+            "truncated": false,
+            "duration_ms": 9
+          }
+        }
+      ]
+    }
+  }
+}

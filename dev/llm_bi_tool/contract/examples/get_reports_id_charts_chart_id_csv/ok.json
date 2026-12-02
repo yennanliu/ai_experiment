@@ -1,0 +1,14 @@
+{
+  "description": "Header + rows; NULL is an empty cell. Served with Content-Disposition: attachment.",
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/charts/c_7f3a/csv",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "text/csv",
+    "body": "month,region,revenue\n2026-06-01,North,412000\n2026-06-01,South,305500\n2026-06-01,(unknown),8200\n2026-07-01,North,435500\n2026-07-01,South,317300\n2026-07-01,(unknown),8600\n2026-08-01,North,459000\n2026-08-01,South,329100\n2026-08-01,(unknown),\n2026-09-01,North,482500\n2026-09-01,South,340900\n2026-09-01,(unknown),9400\n2026-10-01,North,506000\n2026-10-01,South,352700\n2026-10-01,(unknown),9800\n2026-11-01,North,529500\n2026-11-01,South,364500\n2026-11-01,(unknown),10200\n"
+  }
+}

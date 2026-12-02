@@ -1,0 +1,71 @@
+{
+  "description": "",
+  "request": {
+    "method": "GET",
+    "path": "/api/schema",
+    "query": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": {
+      "tables": [
+        {
+          "name": "orders",
+          "row_count": 15230,
+          "columns": [
+            {
+              "name": "id",
+              "type": "INTEGER",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "customer_id",
+              "type": "INTEGER",
+              "nullable": true
+            },
+            {
+              "name": "amount",
+              "type": "REAL",
+              "nullable": true
+            },
+            {
+              "name": "status",
+              "type": "TEXT",
+              "nullable": false
+            },
+            {
+              "name": "created_at",
+              "type": "TEXT",
+              "nullable": false
+            }
+          ]
+        },
+        {
+          "name": "customers",
+          "row_count": 812,
+          "columns": [
+            {
+              "name": "id",
+              "type": "INTEGER",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "type": "TEXT",
+              "nullable": false
+            },
+            {
+              "name": "region",
+              "type": "TEXT",
+              "nullable": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
