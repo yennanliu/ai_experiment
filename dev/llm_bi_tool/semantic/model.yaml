@@ -96,6 +96,7 @@ metrics:
     additive: true
     format: integer
   aov:
+    label: AOV
     description: "Average order value = revenue / order_count"
     type: ratio
     numerator: revenue
