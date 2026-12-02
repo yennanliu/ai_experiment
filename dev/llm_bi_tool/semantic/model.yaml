@@ -58,7 +58,8 @@ dimensions:
     description: "Order size band"
     table: orders
     sql: |
-      CASE WHEN orders.amount < 500  THEN 'small'
+      CASE WHEN orders.amount IS NULL THEN NULL
+           WHEN orders.amount < 500  THEN 'small'
            WHEN orders.amount < 2000 THEN 'medium'
            ELSE 'large' END
   order_amount:
