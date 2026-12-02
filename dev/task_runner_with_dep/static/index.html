@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task Runner</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  textarea { width: 100%; height: 8rem; font-family: monospace; }
+  ul { font-family: monospace; }
+  #result { font-weight: bold; margin-top: 1rem; }
+  .ok { color: #1a7f37; } .err { color: #cf222e; }
+</style>
+</head>
+<body>
+<h1>Task Runner</h1>
+
+<h2>Nodes</h2>
+<ul id="nodes"></ul>
+
+<h2>Edit graph (node → dependencies)</h2>
+<textarea id="editor"></textarea>
+<button id="save">Save</button>
+
+<h2>Run</h2>
+<input id="start" value="A" size="6">
+<button id="run">Run</button>
+<div id="result"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function show(text, cls) {
+  $("result").textContent = text;
+  $("result").className = cls;
+}
+
+async function load() {
+  const graph = await (await fetch("/graph")).json();
+  $("editor").value = JSON.stringify(graph, null, 2);
+  $("nodes").innerHTML = "";
+  for (const [node, deps] of Object.entries(graph)) {
+    const li = document.createElement("li");
+    li.textContent = `${node} → ${deps.length ? deps.join(", ") : "(none)"}`;
+    $("nodes").appendChild(li);
+  }
+}
+
+$("save").onclick = async () => {
+  let body;
+  try { body = JSON.parse($("editor").value); }
+  catch { return show("Invalid JSON", "err"); }
+  const r = await fetch("/graph", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) return show("Save failed: graph must map node → list of nodes", "err");
+  show("Graph saved", "ok");
+  load();
+};
+
+$("run").onclick = async () => {
+  const r = await fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: $("start").value.trim() }) });
+  if (r.status === 404) return show("Unknown node", "err");
+  const data = await r.json();
+  if (data.ok) show("Executed: " + data.order.join(" → "), "ok");
+  else show("Cycle detected: cannot complete", "err");
+};
+
+load();
+</script>
+</body>
+</html>
