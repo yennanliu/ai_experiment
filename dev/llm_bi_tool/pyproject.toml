@@ -1,0 +1,18 @@
+[project]
+name = "llm-bi"
+version = "0.1.0"
+description = "LLM BI tool: natural-language reports over SQLite"
+requires-python = ">=3.12"
+dependencies = []
+
+# Backend (B0) adds runtime deps and the src/llm_bi package build; this file
+# only carries what the contract and frontend test suites need.
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "jsonschema>=4.23",
+    "referencing>=0.35",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
