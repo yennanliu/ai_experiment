@@ -32,7 +32,26 @@ class Action(BaseModel):
     suggestions: list[str] | None = None
 
 
+_BLANK_TOP = ("title", "report_name", "chart_id", "options", "suggestions")
+_BLANK_VIZ = ("x", "y", "series")
+
+
+def _unset(value: Any) -> Any:
+    return None if value == "" or value == [] else value
+
+
+def _normalize(raw: Any) -> Any:
+    """The output schema uses "" / [] for "not set" (see prompt.action_schema): map them to None."""
+    if not isinstance(raw, dict):
+        return raw
+    out = {k: (_unset(v) if k in _BLANK_TOP else v) for k, v in raw.items()}
+    if isinstance(out.get("viz_spec"), dict):
+        out["viz_spec"] = {k: (_unset(v) if k in _BLANK_VIZ else v) for k, v in out["viz_spec"].items()}
+    return out
+
+
 def parse_action(raw: Any) -> Action:
+    raw = _normalize(raw)
     try:
         act = Action.model_validate(raw)
     except ValidationError as exc:

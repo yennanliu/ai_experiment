@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 import os
 from typing import Protocol
+
+
+log = logging.getLogger(__name__)
 
 
 class LLMError(Exception):
@@ -96,6 +100,8 @@ class AnthropicClient:
                 output_config={"format": {"type": "json_schema", "schema": schema}, "effort": self.effort},
             )
         except anthropic.AnthropicError as exc:  # timeouts, connection, rate limits, 5xx, auth, bad config
+            # Users see the generic message; the server log keeps the cause (e.g. a 400 on the schema).
+            log.warning("LLM call failed: %s: %s", type(exc).__name__, exc)
             raise LLMUnavailable(f"{type(exc).__name__}: {exc}") from exc
         if response.stop_reason in ("refusal", "max_tokens"):
             raise LLMInvalidOutput(f"stop_reason={response.stop_reason}")
