@@ -86,3 +86,9 @@ def test_make_client():
     assert isinstance(make_client("anthropic", "m", "k"), AnthropicClient)
     with pytest.raises(LLMUnavailable):
         FakeClient().complete("s", [], SCHEMA)
+
+
+def test_missing_api_key_is_unavailable_not_a_crash(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(LLMUnavailable):  # → 503 llm_unavailable, not a 500
+        AnthropicClient(model="claude-sonnet-5-5", api_key=None).complete("s", [{"role": "user", "content": "x"}], {})
