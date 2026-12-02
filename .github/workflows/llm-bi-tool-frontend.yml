@@ -6,12 +6,20 @@ on:
     branches: [main]
     paths:
       - 'dev/llm_bi_tool/static/**'
+      - 'dev/llm_bi_tool/src/**'
+      - 'dev/llm_bi_tool/semantic/**'
+      - 'dev/llm_bi_tool/scripts/**'
+      - 'dev/llm_bi_tool/uv.lock'
       - 'dev/llm_bi_tool/tests/frontend/**'
       - 'dev/llm_bi_tool/contract/**'
       - '.github/workflows/llm-bi-tool-frontend.yml'
   pull_request:
     paths:
       - 'dev/llm_bi_tool/static/**'
+      - 'dev/llm_bi_tool/src/**'
+      - 'dev/llm_bi_tool/semantic/**'
+      - 'dev/llm_bi_tool/scripts/**'
+      - 'dev/llm_bi_tool/uv.lock'
       - 'dev/llm_bi_tool/tests/frontend/**'
       - 'dev/llm_bi_tool/contract/**'
       - '.github/workflows/llm-bi-tool-frontend.yml'
@@ -55,6 +63,38 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
+          path: |
+            dev/llm_bi_tool/tests/frontend/playwright-report/
+            dev/llm_bi_tool/tests/frontend/test-results/
+          if-no-files-found: ignore
+
+  # The real backend (fresh seeded DB, scripted fake LLM) serving static/.
+  frontend-e2e:
+    name: frontend-e2e
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dev/llm_bi_tool/tests/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: dev/llm_bi_tool/uv.lock
+      - run: uv sync --locked
+        working-directory: dev/llm_bi_tool
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dev/llm_bi_tool/tests/frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-report
           path: |
             dev/llm_bi_tool/tests/frontend/playwright-report/
             dev/llm_bi_tool/tests/frontend/test-results/
