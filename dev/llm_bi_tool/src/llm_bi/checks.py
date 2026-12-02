@@ -29,7 +29,8 @@ def check_result(columns, rows, truncated: bool, range_text: str | None = None, 
         warnings.append(Warning("empty_result", f"No data{where} with these filters."))
         return warnings
     if truncated:
-        warnings.append(Warning("truncated", f"Showing the first {len(rows):,} rows; there are more."))
+        of = f" of {total_rows_hint:,}" if total_rows_hint else ""
+        warnings.append(Warning("truncated", f"Showing the first {len(rows):,}{of} rows."))
 
     for i, col in enumerate(columns):
         if col.role in ("metric", "transform"):

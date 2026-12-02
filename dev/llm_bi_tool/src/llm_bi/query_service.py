@@ -10,6 +10,8 @@ import time
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
+import sqlglot
+
 from llm_bi.checks import check_result, reconcile
 from llm_bi.semantic.validator import ResolvedTime, ValidatedSpec, ValidationFailed, validate
 from llm_bi.sql.compiler import CompiledQuery, compile_query, label
@@ -157,10 +159,15 @@ class QueryService:
         entry["sql_text"] = compiled.sql
         result = self._execute(compiled, v)
         rows = result.rows
+        total = None
+        if result.truncated or len(rows) == v.limit:  # the LIMIT or the row cap may have cut rows off
+            total = self._count(compiled)
+        truncated = total is not None and total > len(rows)
 
-        warnings = check_result(compiled.columns, rows, truncated=result.truncated, range_text=range_text(v.time))
+        warnings = check_result(compiled.columns, rows, truncated=truncated, range_text=range_text(v.time),
+                                total_rows_hint=total)
         explicit_limit = isinstance(spec, dict) and spec.get("limit") is not None
-        if rows and not result.truncated and not explicit_limit:
+        if rows and not truncated and not explicit_limit:
             warnings += self._reconcile(v, model, compiled, rows)
 
         return {
@@ -178,7 +185,7 @@ class QueryService:
             "metrics_used": [metric_definition(model, m) for m in v.metrics],
             "warnings": [w.to_dict() for w in warnings],
             "row_count": len(rows),
-            "truncated": result.truncated,
+            "truncated": truncated,
             "as_of": now.isoformat(),
             "duration_ms": 0,
         }
@@ -202,6 +209,13 @@ class QueryService:
             raise QueryFailed(504, [_error("execute", exc.code, str(exc) + hint, coarser)]) from None
         except ExecutionError as exc:
             raise QueryFailed(500, [_error("execute", exc.code, f"The query failed: {exc}")]) from None
+
+    def _count(self, compiled: CompiledQuery) -> int:
+        """Rows the query would return without its LIMIT (runs through the same guard)."""
+        tree = sqlglot.parse_one(compiled.sql, read="sqlite")
+        tree.set("limit", None)
+        sql = f"SELECT COUNT(*) AS n FROM ({tree.sql(dialect='sqlite')}) LIMIT 1"
+        return self._execute(CompiledQuery(sql, compiled.params, []), None).rows[0][0]
 
     def _reconcile(self, v: ValidatedSpec, model, compiled: CompiledQuery, rows) -> list:
         """Additive metrics grouped by something must add up to the ungrouped total."""

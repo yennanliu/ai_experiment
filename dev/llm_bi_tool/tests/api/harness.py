@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from llm_bi.api.services import get_services
 from llm_bi.main import create_app
 from llm_bi.settings import Settings
 from llm_bi.store.reports import ReportStore
@@ -66,7 +67,7 @@ def make_client(tmp_path: Path, fixture_db_path: Path) -> TestClient:
 
 
 def services(client: TestClient):
-    return client.app.state.services
+    return get_services(client.app)
 
 
 def _old_store(store: ReportStore) -> ReportStore:

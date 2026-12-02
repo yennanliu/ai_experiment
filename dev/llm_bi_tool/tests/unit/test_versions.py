@@ -57,7 +57,7 @@ def test_get_unknown_report(store):
     with pytest.raises(StoreError) as e:
         store.get(42)
     assert code_of(e) == "report_not_found"
-    assert e.value.message == "Report 42 does not exist."
+    assert e.value.message == "Report 42 not found."  # wording of the contract examples
 
 
 def test_get_unknown_version(store):

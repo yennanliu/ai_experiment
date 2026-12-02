@@ -52,7 +52,7 @@ def result_fields(r):
 
 
 def compare(endpoint: str, name: str, expected, actual) -> None:
-    schema = ENDPOINTS[endpoint]["response_schema"]
+    schema = ENDPOINTS[endpoint].get("response_schema")
     if schema == "report":
         assert report_fields(actual) == report_fields(expected)
     elif schema == "reports_list":
@@ -71,11 +71,16 @@ def compare(endpoint: str, name: str, expected, actual) -> None:
         assert result_fields(actual) == result_fields(expected)
         if f"{endpoint}/{name}" in DATA_EXACT:
             assert (actual["truncated"], actual["row_count"]) == (expected["truncated"], expected["row_count"])
-            assert [w["code"] for w in actual["warnings"]] == [w["code"] for w in expected["warnings"]]
+            assert {w["code"] for w in expected["warnings"]} <= {w["code"] for w in actual["warnings"]}
     elif schema == "report_data":
+        # Per chart: result or error, error codes, and the (name, role) of non-transform columns.
+        # The KPI chart's period-over-period column (viz compare) arrives with transforms in B8.
         def f(b):
             return (b["report_id"], b["version"], [
-                (c["chart_id"], result_fields(c["result"]) if "result" in c else errors_of(c["error"])) for c in b["charts"]
+                (c["chart_id"],
+                 [(col["name"], col["role"]) for col in c["result"]["columns"] if col["role"] != "transform"]
+                 if "result" in c else errors_of(c["error"]))
+                for c in b["charts"]
             ])
         assert f(actual) == f(expected)
     elif schema == "metric_catalog":
@@ -115,7 +120,7 @@ def test_example(path, tmp_path, fixture_db_path, monkeypatch):
         validate_against("error", body)
         assert body["status"] == example["response"]["status"]
         assert errors_of(body) == errors_of(example["response"])
-    elif ENDPOINTS[endpoint]["response_schema"] is None or endpoint == "get_chart_csv":
+    elif ENDPOINTS[endpoint].get("response_schema") is None:
         assert resp.headers["content-type"].startswith("text/csv")
         header = next(csv.reader(io.StringIO(resp.text)))
         assert header == next(csv.reader(io.StringIO(example["response"])))

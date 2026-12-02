@@ -2,17 +2,26 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from datetime import datetime
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from llm_bi import __version__
+from llm_bi.api import errors, query, reports
 from llm_bi.settings import Settings
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, now: Callable[[], datetime] | None = None) -> FastAPI:
+    """Build the app. Data source, model and app.db open on the first API call (see api/services.py)."""
     settings = settings or Settings.from_env()
     app = FastAPI(title="LLM BI Tool", version=__version__)
     app.state.settings = settings
+    app.state.now = now
+    errors.install(app)
+    app.include_router(query.router)
+    app.include_router(reports.router)
 
     @app.get("/api/health")
     def health() -> dict:
