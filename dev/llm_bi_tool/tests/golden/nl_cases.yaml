@@ -1,7 +1,9 @@
 # Golden NL cases (tech design §13). Each expected spec must validate against
 # the sample semantic model (checked offline in CI); the opt-in real-LLM run
 # (B7, `pytest -m llm`) checks that the question maps to this spec.
-# B7 grows this to >= 40 cases covering every intent and query shape.
+# Every intent is covered. `spec: null` for intents that run no query.
+# `context: sales_overview` opens the sample report (charts c_7f3a revenue by
+# region, c_91b0 AOV); `chart: c_7f3a` also selects that chart.
 cases:
   - id: revenue_by_region_last_3_months
     question: "monthly revenue by region for the last 3 months"
@@ -43,3 +45,142 @@ cases:
     question: "revenue by customer cohort month"
     intent: create_chart
     spec: {metrics: [revenue], dimensions: [cohort_month]}
+
+  # --- more query shapes ----------------------------------------------------
+  - id: aov_by_region
+    question: "average order value by region"
+    intent: create_chart
+    spec: {metrics: [aov], dimensions: [region]}
+  - id: customers_by_region
+    question: "how many customers do we have in each region"
+    intent: create_chart
+    spec: {metrics: [customer_count], dimensions: [region]}
+  - id: daily_orders_last_30_days
+    question: "daily orders over the last 30 days"
+    intent: create_chart
+    spec: {metrics: [order_count], time: {grain: day, range: last_30_days}}
+  - id: revenue_by_status_and_region
+    question: "revenue split by status and region"
+    intent: create_chart
+    spec: {metrics: [revenue], dimensions: [status, region]}
+  - id: revenue_and_orders_monthly
+    question: "revenue and number of orders per month this year"
+    intent: create_chart
+    spec: {metrics: [revenue, order_count], time: {grain: month, range: this_year}}
+  - id: units_by_category_ascending
+    question: "units sold by product category, smallest first"
+    intent: create_chart
+    spec: {metrics: [items_sold], dimensions: [product_category], sort: [{field: items_sold, dir: asc}]}
+  - id: refunded_orders_by_month
+    question: "refunded orders per month in the last 6 months"
+    intent: create_chart
+    spec: {metrics: [order_count], filters: [{field: status, op: "=", values: [refunded]}], time: {grain: month, range: last_6_months}}
+  - id: orders_over_1000
+    question: "how many orders over 1000 this quarter"
+    intent: ask_metric
+    spec: {metrics: [order_count], filters: [{field: order_amount, op: ">", values: [1000]}], time: {range: this_quarter}}
+  - id: revenue_east_west
+    question: "revenue in East and West, by month, last 3 months"
+    intent: create_chart
+    spec: {metrics: [revenue], filters: [{field: region, op: in, values: [East, West]}], time: {grain: month, range: last_3_months}}
+  - id: revenue_excluding_north
+    question: "revenue by region excluding North"
+    intent: create_chart
+    spec: {metrics: [revenue], dimensions: [region], filters: [{field: region, op: "!=", values: [North]}]}
+  - id: revenue_unknown_region
+    question: "revenue from customers with no region"
+    intent: ask_metric
+    spec: {metrics: [revenue], filters: [{field: region, op: is_null}]}
+  - id: orders_between_amounts
+    question: "number of orders between 100 and 500"
+    intent: ask_metric
+    spec: {metrics: [order_count], filters: [{field: order_amount, op: between, values: [100, 500]}]}
+  - id: bottom_regions
+    question: "the 2 regions with the lowest revenue"
+    intent: create_chart
+    spec: {metrics: [revenue], dimensions: [region], sort: [{field: revenue, dir: asc}], limit: 2}
+  - id: revenue_last_year_quarterly
+    question: "quarterly revenue last year"
+    intent: create_chart
+    spec: {metrics: [revenue], time: {grain: quarter, range: last_year}}
+  - id: revenue_yearly_all_time
+    question: "revenue per year, all time"
+    intent: create_chart
+    spec: {metrics: [revenue], time: {grain: year, range: all_time}}
+  - id: revenue_absolute_range
+    question: "revenue from 2026-03-01 to 2026-03-31"
+    intent: ask_metric
+    spec: {metrics: [revenue], time: {range: {start: "2026-03-01", end: "2026-04-01"}}}
+  - id: orders_yesterday
+    question: "orders yesterday"
+    intent: ask_metric
+    spec: {metrics: [order_count], time: {range: yesterday}}
+  - id: orders_per_customer
+    question: "average orders per customer by region"
+    intent: create_chart
+    spec: {metrics: [avg_orders_per_customer], dimensions: [region]}
+  - id: weekly_aov_wow
+    question: "weekly AOV with week-over-week change for the last 12 weeks"
+    intent: create_chart
+    spec: {metrics: [aov], time: {grain: week, range: last_12_weeks}, transforms: [{type: period_over_period, metric: aov}]}
+  - id: status_share
+    question: "what share of orders is each status"
+    intent: create_chart
+    spec: {metrics: [order_count], dimensions: [status], transforms: [{type: pct_of_total, metric: order_count}]}
+  - id: price_band_revenue
+    question: "revenue by order size band"
+    intent: create_chart
+    spec: {metrics: [revenue], dimensions: [price_band]}
+
+  # --- report-level intents ---------------------------------------------------
+  - id: new_report
+    question: "make a Weekly Ops report with orders last week"
+    intent: create_report
+    spec: {metrics: [order_count], time: {range: last_week}}
+  - id: update_chart_filter
+    question: "only show North"
+    intent: update_chart
+    context: sales_overview
+    chart: c_7f3a
+    spec: {metrics: [revenue], dimensions: [region], time: {grain: month, range: last_3_months}, filters: [{field: region, op: "=", values: [North]}]}
+  - id: update_chart_grain
+    question: "make it weekly"
+    intent: update_chart
+    context: sales_overview
+    chart: c_7f3a
+    spec: {metrics: [revenue], dimensions: [region], time: {grain: week, range: last_3_months}}
+  - id: rename_report
+    question: "rename this report to Sales Health"
+    intent: update_report
+    context: sales_overview
+    spec: null
+  - id: delete_chart
+    question: "remove the AOV chart"
+    intent: delete_chart
+    context: sales_overview
+    spec: null
+  - id: delete_report
+    question: "delete this report"
+    intent: delete_report
+    context: sales_overview
+    spec: null
+  - id: list_reports
+    question: "show me my reports"
+    intent: list
+    spec: null
+  - id: open_report
+    question: "open sales overview"
+    intent: open
+    spec: null
+  - id: clarify_sales
+    question: "show sales performance"
+    intent: clarify
+    spec: null
+  - id: unsupported_nps
+    question: "NPS by region"
+    intent: unsupported
+    spec: null
+  - id: unsupported_profit
+    question: "profit margin by month"
+    intent: unsupported
+    spec: null
