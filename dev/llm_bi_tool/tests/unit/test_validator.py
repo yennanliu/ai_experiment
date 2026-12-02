@@ -39,7 +39,8 @@ REJECT_CASES = [
     ("too_many_dimensions", {"metrics": ["revenue"], "dimensions": ["region", "status", "price_band"]}),
     ("incompatible_metrics", {"metrics": ["revenue", "avg_orders_per_customer"]}),
     ("fanout_join", {"metrics": ["revenue"], "dimensions": ["product_tag"]}),
-    ("no_join_path", {"metrics": ["customer_count"], "dimensions": ["status"]}),
+    ("fanout_join", {"metrics": ["customer_count"], "dimensions": ["status"]}),
+    ("no_join_path", {"metrics": ["revenue"], "dimensions": ["island_name"]}),  # model gets a table with no joins (see test)
     ("unknown_filter_field", {"metrics": ["revenue"], "filters": [{"field": "revenue", "op": ">", "values": [5]}]}),
     ("unknown_filter_field", {"metrics": ["revenue"], "filters": [{"field": "colour", "op": "=", "values": ["red"]}]}),
     ("bad_filter_values", {"metrics": ["revenue"], "filters": [{"field": "order_amount", "op": "between", "values": [1]}]}),
@@ -68,6 +69,14 @@ def test_rejects(fixture_model, code, spec):
     model = fixture_model
     if code == "metric_unavailable":
         model = replace(model, unavailable={"metric:revenue": "column orders.amount not found in data source"})
+    if code == "no_join_path":
+        from llm_bi.semantic import Dimension, Table
+
+        model = replace(
+            model,
+            tables={**model.tables, "islands": Table("islands", ["id"])},
+            dimensions={**model.dimensions, "island_name": Dimension("island_name", "islands.name", "islands", columns_used=frozenset({("islands", "name")}))},
+        )
     found = codes(model, spec)
     assert code in found, found
 
