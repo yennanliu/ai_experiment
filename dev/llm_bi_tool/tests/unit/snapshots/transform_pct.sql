@@ -1,0 +1,1 @@
+WITH _base AS (SELECT COALESCE(customers.region, '(unknown)') AS region, SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue FROM orders LEFT JOIN customers ON orders.customer_id = customers.id GROUP BY 1) SELECT region, revenue, CAST(revenue * 1.0 AS REAL) / NULLIF(SUM(revenue) OVER (), 0) AS revenue_pct_of_total FROM _base ORDER BY revenue DESC LIMIT 1000

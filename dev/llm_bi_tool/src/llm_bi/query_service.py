@@ -87,8 +87,8 @@ def range_text(t: ResolvedTime | None) -> str | None:
     return f"{t.start.isoformat()} to {(t.end - timedelta(days=1)).isoformat()}"
 
 
-def interpretation(v: ValidatedSpec, explicit_limit: bool) -> str:
-    head = _join([label(v.metrics[0]), *(_words(m) for m in v.metrics[1:])])
+def interpretation(v: ValidatedSpec, explicit_limit: bool, model=None) -> str:
+    head = _join([label(v.metrics[0], model), *(_words(m) for m in v.metrics[1:])])
     groups = ([v.time.grain] if v.time and v.time.grain else []) + [_words(d) for d in v.dimensions]
     if groups:
         head += " by " + _join(groups)
@@ -97,6 +97,21 @@ def interpretation(v: ValidatedSpec, explicit_limit: bool) -> str:
         first = v.sort[0]
         parts.append(f"{'top' if first.dir == 'desc' else 'bottom'} {v.limit} by {_words(first.field)}")
     return ", ".join(parts)
+
+
+def effective_spec(chart: dict) -> dict:
+    """The spec a chart runs: a KPI tile with compare = period_over_period also asks for the
+    change of each metric vs the previous period (needs a time grain; the stored chart is untouched)."""
+    spec = chart["query_spec"]
+    viz = chart.get("viz_spec") or {}
+    if viz.get("type") != "kpi" or viz.get("compare") != "period_over_period":
+        return spec
+    if not (spec.get("time") or {}).get("grain"):
+        return spec
+    have = {(t.get("type"), t.get("metric")) for t in spec.get("transforms") or []}
+    extra = [{"type": "period_over_period", "metric": m} for m in spec.get("metrics", [])
+             if ("period_over_period", m) not in have]
+    return {**spec, "transforms": [*(spec.get("transforms") or []), *extra]} if extra else spec
 
 
 def metric_definition(model, name: str) -> dict:
@@ -145,6 +160,20 @@ class QueryService:
         result["duration_ms"] = entry["duration_ms"]
         return result
 
+    def run_chart(self, chart: dict, user_text: str | None = None, intent: str | None = None) -> dict:
+        """Run a saved chart's effective spec. Errors about the comparison a KPI adds by itself
+        are left out: the user never wrote it, and the chart's own errors say what's wrong."""
+        spec = effective_spec(chart)
+        try:
+            return self.run(spec, user_text=user_text, intent=intent)
+        except QueryFailed as failure:
+            own = len(chart["query_spec"].get("transforms") or [])
+            added = {f"transforms[{i}]" for i in range(own, len(spec.get("transforms") or []))}
+            kept = [e for e in failure.errors if (e.get("path") or "").split(".")[0] not in added]
+            if kept and len(kept) < len(failure.errors):
+                raise QueryFailed(failure.http_status, kept) from None
+            raise
+
     def _run(self, spec: dict, entry: dict) -> dict:
         self.source.refresh_if_changed()
         model = self.source.model
@@ -174,7 +203,7 @@ class QueryService:
             "columns": [c.to_dict() for c in compiled.columns],
             "rows": rows,
             "spec": v.to_spec_dict(),
-            "interpretation": interpretation(v, explicit_limit),
+            "interpretation": interpretation(v, explicit_limit, model),
             "sql": compiled.sql,
             "params": compiled.params,
             "resolved_time": None if v.time is None else {

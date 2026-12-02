@@ -163,7 +163,7 @@ class Orchestrator:
         if run:
             for c in after["charts"]:
                 if c["id"] in changed:
-                    results.append({"chart_id": c["id"], "result": self._run(c["query_spec"], intent)})
+                    results.append({"chart_id": c["id"], "result": self.queries.run_chart(c, user_text=self.text, intent=intent)})
         return {"target_report_id": target["id"] if target else None,
                 "base_version": target["version"] if target else None,
                 "doc": after, "changed_chart_ids": changed, "changes": changes, "results": results}

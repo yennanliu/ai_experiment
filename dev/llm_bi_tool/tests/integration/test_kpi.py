@@ -32,3 +32,11 @@ def test_report_data_kpi_tile(tmp_path, fixture_db_path):
     assert (month, aov) == ("2026-12-01", 410)
     assert change == pytest.approx(410 / 1165 - 1)
     assert kpi["spec"]["transforms"] == [{"type": "period_over_period", "metric": "aov"}]
+
+
+def test_errors_about_the_added_comparison_are_left_out(tmp_path, fixture_db_path):
+    client = make_client(tmp_path, fixture_db_path)
+    setup_state(client, "failing_chart")
+    body = client.get("/api/reports/1/data").json()
+    failing = next(c for c in body["charts"] if "error" in c)
+    assert [e["code"] for e in failing["error"]["errors"]] == ["metric_unavailable"]

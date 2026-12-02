@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from llm_bi.api.errors import ApiError
 from llm_bi.api.models import CreateReportRequest, RestoreRequest, UpdateReportRequest, dump
 from llm_bi.api.services import Services, services_dep
-from llm_bi.query_service import QueryFailed
+from llm_bi.query_service import QueryFailed, effective_spec  # noqa: F401 - re-exported
 from llm_bi.semantic.validator import ValidationFailed, validate
 
 router = APIRouter(prefix="/api/reports")
@@ -80,7 +80,7 @@ def report_data(report_id: int, version: int | None = None, s: Services = Depend
     charts = []
     for chart in report["doc"]["charts"]:
         try:
-            charts.append({"chart_id": chart["id"], "result": s.query_service.run(chart["query_spec"])})
+            charts.append({"chart_id": chart["id"], "result": s.query_service.run_chart(chart)})
         except QueryFailed as exc:
             body = exc.to_dict()
             body["errors"] = [_prefixed(e, "query_spec") for e in body["errors"]]
@@ -116,7 +116,7 @@ def _slug(name: str) -> str:
             response_class=Response, responses={200: {"content": {"text/csv": {}}}})
 def chart_csv(report_id: int, chart_id: str, s: Services = Depends(services_dep)) -> Response:
     report, chart = s.store.chart(report_id, chart_id)
-    result = s.query_service.run(chart["query_spec"])
+    result = s.query_service.run_chart(chart)
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow([c["label"] for c in result["columns"]])

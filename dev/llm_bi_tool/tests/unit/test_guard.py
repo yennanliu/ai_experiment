@@ -77,7 +77,8 @@ def test_authorizer_alone_blocks(writable_copy, path):
 @pytest.mark.parametrize("path", ALLOW, ids=lambda p: p.stem)
 def test_authorizer_allows_compiled_sql(writable_copy, path):
     conn, _ = writable_copy
-    params = {"start": "2026-01-01", "end": "2026-12-01", "p0": "x", "p1": "y"}
+    params = {"start": "2026-01-01", "end": "2026-12-01", "previous_start": "2025-12-01", "previous_end": "2026-01-01",
+              "p0": "x", "p1": "y"}
     sql = path.read_text()
     conn.execute(sql, {k: v for k, v in params.items() if f":{k}" in sql}).fetchall()
 
