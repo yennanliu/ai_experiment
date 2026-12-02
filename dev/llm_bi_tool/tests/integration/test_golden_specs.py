@@ -33,3 +33,6 @@ def test_golden_spec_validates(sample_model, case):
     assert (case["spec"] is not None) == (case["intent"] in QUERY_INTENTS)
     if case["spec"] is not None:
         validate(case["spec"], sample_model, now=NOW)
+    for alternative in case.get("also_ok", []):
+        assert case["spec"] is not None
+        validate(alternative, sample_model, now=NOW)

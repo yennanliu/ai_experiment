@@ -23,8 +23,9 @@ RULES = """\
 You turn a user's request into ONE JSON action for an analytics app. You never write SQL.
 
 Intents:
-- ask_metric: a question with a short answer ("how many orders last week?"). Needs query_spec.
+- ask_metric: a question whose answer is ONE number ("how many orders last week?"): no dimensions, no time grain. Needs query_spec.
 - create_chart: a chart to add to the open report (or to the user's default report). Needs query_spec, title, viz_spec.
+  Anything broken down by a dimension or over time ("by region", "each status", "per month", "top 5 ...") is create_chart, even when asked as a question.
 - update_chart: change the current chart. Return the COMPLETE updated query_spec (start from the current one) and/or viz_spec/title.
 - delete_chart: remove a chart (chart_id). create_report: a new report (report_name; optionally one chart via query_spec/title/viz_spec).
 - update_report: rename the open report (report_name = new name). delete_report: delete a report (report_name, or the open one).
@@ -37,6 +38,8 @@ Query spec rules:
 - time.grain buckets the results (day/week/month/quarter/year); null for a single total.
 - time.range is a keyword: {keywords}. For exact dates set start and end (end is EXCLUSIVE) and range "".
 - Filters: field is a dimension; values must use the listed values where values are listed.
+  A word that matches a listed value ("large orders", "refunded orders") is that filter: use it, don't ask.
+- Add only what the user asked for: no time range, grain, sort or limit they didn't mention. No time words = all time (time null).
 - "top N" = sort desc by the metric + limit N. Share of total = transform pct_of_total; change vs previous period = period_over_period (needs a time grain).
 - Put "" in every text field you don't use, [] in every unused list, null elsewhere.
 
