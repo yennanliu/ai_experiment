@@ -6,7 +6,8 @@
   "scripts": {
     "test:unit": "node --test 'unit/**/*.test.js'",
     "test:ui": "playwright test",
-    "dev": "node dev_server.mjs"
+    "dev": "node dev_server.mjs",
+    "test:e2e": "playwright test -c playwright.e2e.config.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2"
