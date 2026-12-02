@@ -35,10 +35,10 @@ Intents:
 Query spec rules:
 - Use only the metric and dimension names below (aliases are fine). At most 2 dimensions.
 - time.grain buckets the results (day/week/month/quarter/year); null for a single total.
-- time.range is a keyword: {keywords}. For exact dates set start and end (end is EXCLUSIVE) and range null.
+- time.range is a keyword: {keywords}. For exact dates set start and end (end is EXCLUSIVE) and range "".
 - Filters: field is a dimension; values must use the listed values where values are listed.
 - "top N" = sort desc by the metric + limit N. Share of total = transform pct_of_total; change vs previous period = period_over_period (needs a time grain).
-- Put null (or []) in every field you don't use.
+- Put "" in every text field you don't use, [] in every unused list, null elsewhere.
 
 viz_spec: line for trends over time, bar for comparing categories, pie for shares of a whole, kpi for a single number, table otherwise.
 """
@@ -119,6 +119,12 @@ def _enum(values: list[str]) -> dict:
     return {"type": "string", "enum": values} if values else {"type": "string"}
 
 
+# The API compiles the schema into a grammar and refuses more than 16 union-typed
+# (nullable / anyOf) parameters, so optional strings use "" and optional lists []
+# for "not set"; parse_action turns those back into None.
+MAX_UNION_PARAMS = 16
+
+
 def action_schema(model) -> dict:
     metrics = [n for m in model.metrics.values() if model.is_available("metric", m.name) for n in (m.name, *m.aliases)]
     dims = [n for d in model.dimensions.values() if model.is_available("dimension", d.name) for n in (d.name, *d.aliases)]
@@ -128,9 +134,9 @@ def action_schema(model) -> dict:
         "dimensions": {"type": "array", "items": _enum(dims)},
         "time": _nullable(_obj({
             "grain": _nullable(_enum(list(QuerySpec.GRAINS))),
-            "range": _nullable({"type": "string"}),
-            "start": _nullable({"type": "string"}),
-            "end": _nullable({"type": "string"}),
+            "range": {"type": "string"},
+            "start": {"type": "string"},
+            "end": {"type": "string"},
         })),
         "filters": {"type": "array", "items": _obj({
             "field": _enum(dims),
@@ -143,20 +149,20 @@ def action_schema(model) -> dict:
     })
     viz_spec = _obj({
         "type": _enum(VIZ_TYPES),
-        "x": _nullable({"type": "string"}),
-        "y": _nullable(strings),
-        "series": _nullable({"type": "string"}),
+        "x": {"type": "string"},
+        "y": strings,
+        "series": {"type": "string"},
         "stacked": _nullable({"type": "boolean"}),
         "compare": _nullable(_enum(["period_over_period"])),
     })
     return _obj({
         "intent": _enum(INTENTS),
         "message": {"type": "string"},
-        "title": _nullable({"type": "string"}),
-        "report_name": _nullable({"type": "string"}),
-        "chart_id": _nullable({"type": "string"}),
+        "title": {"type": "string"},
+        "report_name": {"type": "string"},
+        "chart_id": {"type": "string"},
         "query_spec": _nullable(query_spec),
         "viz_spec": _nullable(viz_spec),
-        "options": _nullable(strings),
-        "suggestions": _nullable(strings),
+        "options": strings,
+        "suggestions": strings,
     })

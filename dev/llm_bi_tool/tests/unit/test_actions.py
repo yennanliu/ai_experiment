@@ -40,3 +40,13 @@ def test_bad_actions(raw):
 def test_missing_keys_default_to_null():
     act = parse_action({"intent": "list"})
     assert act.message == "" and act.query_spec is None
+
+
+def test_blank_strings_and_empty_lists_mean_not_set():
+    act = parse_action({"intent": "create_chart", "message": "ok", "title": "", "report_name": "", "chart_id": "",
+                        "options": [], "suggestions": [],
+                        "query_spec": qs(["revenue"], grain="month", range="", start="", end=""),
+                        "viz_spec": {"type": "line", "x": "", "y": [], "series": "", "stacked": None, "compare": None}})
+    assert (act.title, act.report_name, act.chart_id, act.options, act.suggestions) == (None,) * 5
+    assert act.viz_spec == {"type": "line", "x": None, "y": None, "series": None, "stacked": None, "compare": None}
+    assert to_query_spec(act.query_spec) == {"metrics": ["revenue"], "time": {"grain": "month"}}

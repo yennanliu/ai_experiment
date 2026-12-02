@@ -94,3 +94,20 @@ def test_schema_is_strict_everywhere(svc):
         if node.get("type") == "object":
             assert node["additionalProperties"] is False
             assert set(node["required"]) == set(node["properties"])
+
+
+def _union_params(schema) -> int:
+    """Parameters the API counts as unions: anyOf, or a list of types."""
+    if isinstance(schema, dict):
+        own = 1 if ("anyOf" in schema or isinstance(schema.get("type"), list)) else 0
+        return own + sum(_union_params(v) for v in schema.values())
+    if isinstance(schema, list):
+        return sum(_union_params(v) for v in schema)
+    return 0
+
+
+def test_schema_stays_under_the_union_limit(svc):
+    # The API answers 400 "too many parameters with union types" above 16 (found in the real-LLM e2e run).
+    from llm_bi.nl.prompt import MAX_UNION_PARAMS
+
+    assert _union_params(action_schema(svc.source.model)) <= MAX_UNION_PARAMS
