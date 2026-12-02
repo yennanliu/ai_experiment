@@ -54,6 +54,12 @@ def specs(draw):
             end = draw(st.dates(min_value=start + dt.timedelta(days=1), max_value=dt.date(2027, 1, 1)))
             time["range"] = {"start": start.isoformat(), "end": end.isoformat()}
         spec["time"] = time
+    transforms = []
+    if draw(st.booleans()):
+        transforms.append({"type": "pct_of_total", "metric": draw(st.sampled_from(spec["metrics"]))})
+    if "time" in spec and draw(st.booleans()):
+        transforms.append({"type": "period_over_period", "metric": draw(st.sampled_from(spec["metrics"]))})
+    spec["transforms"] = transforms
     return spec
 
 

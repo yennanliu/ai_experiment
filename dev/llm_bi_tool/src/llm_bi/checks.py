@@ -38,7 +38,8 @@ def check_result(columns, rows, truncated: bool, range_text: str | None = None, 
             if missing and col.role == "metric":
                 noun = "value" if missing == 1 else "values"
                 warnings.append(Warning("null_metric", f"{missing} {noun} of {col.label} {'is' if missing == 1 else 'are'} missing (shown as —).", col.name))
-            if col.format == "percent" and any(row[i] is not None and row[i] > 1 + 1e-9 for row in rows):
+            # A share can't pass 100%; a change vs the previous period can (+250% is fine).
+            if col.format == "percent" and not col.name.endswith("_pop_change") and any(row[i] is not None and row[i] > 1 + 1e-9 for row in rows):
                 warnings.append(Warning("share_over_100", f"{col.label} is above 100% somewhere; check the definition.", col.name))
 
     keys = [i for i, c in enumerate(columns) if c.role in GROUP_ROLES]

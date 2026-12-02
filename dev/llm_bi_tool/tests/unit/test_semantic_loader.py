@@ -62,6 +62,8 @@ def test_loads_simple_and_ratio_metrics(model):
     assert (aov.numerator, aov.denominator) == ("revenue", "order_count")
     assert aov.table == "orders"  # taken from the numerator
     assert aov.additive is False
+    assert aov.label == "AOV"           # optional display label
+    assert revenue.label is None        # default: derived from the name
 
 
 def test_resolves_aliases(model):

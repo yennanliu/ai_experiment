@@ -50,6 +50,17 @@ CASES = {
     "filter_on_joined_dimension_only": {"metrics": ["items_sold"], "filters": [{"field": "product_category", "op": "=", "values": ["toys"]}]},
     "sort_and_limit": {"metrics": ["revenue"], "dimensions": ["region"], "sort": [{"field": "revenue", "dir": "desc"}], "limit": 3},
     "default_sort_metric_desc": {"metrics": ["revenue"], "dimensions": ["status"]},
+    "transform_pop": {"metrics": ["revenue"], "time": R3M, "transforms": [{"type": "period_over_period", "metric": "revenue"}]},
+    "transform_pop_by_dimension": {"metrics": ["revenue"], "dimensions": ["region"], "time": R3M,
+                                   "transforms": [{"type": "period_over_period", "metric": "revenue"}]},
+    "transform_pop_ratio_all_time": {"metrics": ["aov"], "time": {"grain": "quarter"},
+                                     "transforms": [{"type": "period_over_period", "metric": "aov"}]},
+    "transform_pct": {"metrics": ["revenue"], "dimensions": ["region"], "transforms": [{"type": "pct_of_total", "metric": "revenue"}]},
+    "transform_pct_per_bucket": {"metrics": ["revenue", "order_count"], "dimensions": ["region"], "time": R3M,
+                                 "transforms": [{"type": "pct_of_total", "metric": "order_count"}]},
+    "transform_both_sorted": {"metrics": ["revenue"], "dimensions": ["region"], "time": R3M,
+                              "transforms": [{"type": "period_over_period", "metric": "revenue"}, {"type": "pct_of_total", "metric": "revenue"}],
+                              "sort": [{"field": "revenue_pct_of_total", "dir": "desc"}], "limit": 5},
 }
 
 

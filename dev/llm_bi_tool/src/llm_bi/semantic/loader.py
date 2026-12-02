@@ -85,12 +85,14 @@ class RawDimension(_Strict):
     table: str
     type: Literal["string", "number", "date"] | None = None
     description: str = ""
+    label: str | None = None
     sample_values: bool = False
     aliases: list[str] = []
 
 
 class RawMetric(_Strict):
     description: str = ""
+    label: str | None = None
     type: Literal["simple", "ratio"] = "simple"
     table: str | None = None
     sql: str | None = None
@@ -328,7 +330,7 @@ def _build(raw: dict[str, dict], origin: dict, merged: dict, issues: list[ModelI
         refs = _columns(rd.sql, issues, file, name)
         check_tables(refs, file, name)
         dimensions[name] = Dimension(
-            name=name, sql=rd.sql.strip(), table=rd.table, type=rd.type, description=rd.description,
+            name=name, sql=rd.sql.strip(), table=rd.table, type=rd.type, description=rd.description, label=rd.label,
             sample_values=rd.sample_values, aliases=list(rd.aliases), columns_used=refs or frozenset(),
         )
 
@@ -349,7 +351,7 @@ def _build(raw: dict[str, dict], origin: dict, merged: dict, issues: list[ModelI
         check_tables(refs, file, name)
         metrics[name] = Metric(
             name=name, kind="simple", table=rm.table, sql=rm.sql.strip(), filters=list(rm.filters),
-            additive=bool(rm.additive), format=rm.format, description=rm.description,
+            additive=bool(rm.additive), format=rm.format, description=rm.description, label=rm.label,
             aliases=list(rm.aliases), columns_used=frozenset(refs),
         )
     for name, rm in raw["metrics"].items():
@@ -372,7 +374,7 @@ def _build(raw: dict[str, dict], origin: dict, merged: dict, issues: list[ModelI
             continue
         metrics[name] = Metric(
             name=name, kind="ratio", table=parts[0].table, numerator=parts[0].name, denominator=parts[1].name,
-            additive=False, format=rm.format, description=rm.description, aliases=list(rm.aliases),
+            additive=False, format=rm.format, description=rm.description, label=rm.label, aliases=list(rm.aliases),
             columns_used=parts[0].columns_used | parts[1].columns_used,
         )
 

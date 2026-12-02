@@ -11,6 +11,8 @@ The correctness rules live here:
   (the validator has already refused fan-out), as LEFT JOINs, so rows with
   no match are kept; string dimensions show them as '(unknown)'
 - derived tables become CTEs
+- transforms are window functions over the grouped result (sql/transforms.py);
+  for period-over-period the query also reads the bucket before the range
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from sqlglot import exp
 
 from llm_bi.semantic.model import JoinStep, SemanticModel
 from llm_bi.semantic.validator import ValidatedSpec
+from llm_bi.sql.transforms import IN_RANGE, bucket_start, previous_bucket, transform_label, with_transforms
 
 UNKNOWN = "(unknown)"
 
@@ -53,7 +56,12 @@ class CompiledQuery:
     columns: list[OutputColumn]
 
 
-def label(name: str) -> str:
+def label(name: str, model: SemanticModel | None = None) -> str:
+    """Display label: the model's `label` if it gives one, else the name in words."""
+    if model is not None:
+        item = model.metrics.get(name) or model.dimensions.get(name)
+        if item is not None and item.label:
+            return item.label
     return name.replace("_", " ").capitalize()
 
 
@@ -156,19 +164,37 @@ def compile_query(v: ValidatedSpec, model: SemanticModel) -> CompiledQuery:
         if dim_type == "string":
             expr = exp.Coalesce(this=expr, expressions=[exp.Literal.string(UNKNOWN)])
         select.append(exp.alias_(expr, name))
-        columns.append(OutputColumn(name, label(name), "dimension", dim_type))
+        columns.append(OutputColumn(name, label(name, model), "dimension", dim_type))
     for name in v.metrics:
         select.append(exp.alias_(metric_expression(model, name), name))
-        columns.append(OutputColumn(name, label(name), "metric", "number", model.metrics[name].format))
+        columns.append(OutputColumn(name, label(name, model), "metric", "number", model.metrics[name].format))
 
     query = exp.select(*select).from_(exp.to_table(base))
     for step in steps:
         query = query.join(exp.to_table(step.to_table), on=sqlglot.condition(step.on, dialect="sqlite"), join_type="left")
 
+    pop = any(t.type == "period_over_period" for t in v.transforms)
+    look_back = pop and v.time is not None and v.time.start is not None
     conditions: list[exp.Expression] = []
     if v.time and v.time.start and v.time.end:
         column = exp.column(v.time.column, table=v.time.table)
-        conditions.append(exp.GTE(this=column, expression=params.bind(v.time.start.isoformat(), "start")))
+        in_range = exp.GTE(this=column, expression=params.bind(v.time.start.isoformat(), "start"))
+        if look_back:
+            # The previous bucket, in full, so the first bucket shown has something to compare
+            # with; the part of the first bucket before the range start stays out.
+            first = bucket_start(v.time.grain, v.time.start)
+            previous = exp.and_(
+                exp.GTE(this=column.copy(), expression=params.bind(previous_bucket(v.time.grain, first).isoformat(), "previous_start")),
+                exp.LT(this=column.copy(), expression=params.bind(first.isoformat(), "previous_end")),
+            )
+            conditions.append(exp.paren(exp.or_(in_range, previous)))
+            query = query.select(exp.alias_(  # hidden: does the bucket hold rows inside the range?
+                exp.Max(this=exp.Case(ifs=[exp.If(this=in_range.copy(), true=exp.Literal.number(1))],
+                                      default=exp.Literal.number(0))),
+                IN_RANGE,
+            ), copy=False)
+        else:
+            conditions.append(in_range)
         conditions.append(exp.LT(this=column.copy(), expression=params.bind(v.time.end.isoformat(), "end")))
     for f in v.filters:
         conditions.append(_filter_condition(_parse(model.dimensions[f.field].sql), f.op, f.values, params))
@@ -178,12 +204,18 @@ def compile_query(v: ValidatedSpec, model: SemanticModel) -> CompiledQuery:
     group_count = (1 if v.time and v.time.grain else 0) + len(v.dimensions)
     if group_count:
         query = query.group_by(*(exp.Literal.number(i) for i in range(1, group_count + 1)))
+    derived = [t for t in [base, *(s.to_table for s in steps)] if model.tables[t].derived]
+    ctes = [(name, _parse(model.tables[name].sql)) for name in derived]
+    if v.transforms:
+        query, ctes_ = with_transforms(query, [c.name for c in columns], v, look_back)
+        ctes += ctes_  # after the derived tables they may read
+        columns = columns + [
+            OutputColumn(t.column, transform_label(t, v, label(t.metric, model)), "transform", "number", "percent")
+            for t in v.transforms
+        ]
     if v.sort:
         query = query.order_by(*(exp.Ordered(this=exp.column(s.field), desc=s.dir == "desc") for s in v.sort))
     query = query.limit(v.limit)
-
-    derived = [t for t in [base, *(s.to_table for s in steps)] if model.tables[t].derived]
-    for name in derived:
-        query = query.with_(name, as_=_parse(model.tables[name].sql))
-
+    for name, body in ctes:
+        query = query.with_(name, as_=body)
     return CompiledQuery(sql=query.sql(dialect="sqlite"), params=params.values, columns=columns)

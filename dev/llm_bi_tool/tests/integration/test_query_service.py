@@ -62,7 +62,7 @@ def test_metrics_used_show_definitions(service):
         ({"metrics": ["revenue"], "filters": [{"field": "order_amount", "op": "between", "values": [100, 500]}, {"field": "region", "op": "is_null"}]},
          "Revenue, order amount between 100 and 500, region is empty, all time"),
         ({"metrics": ["aov"], "time": {"grain": "year"}, "dimensions": ["status"], "sort": [{"field": "aov", "dir": "desc"}], "limit": 3},
-         "Aov by year and status, all time, top 3 by aov"),
+         "AOV by year and status, all time, top 3 by aov"),
     ],
 )
 def test_interpretation(service, spec, text):

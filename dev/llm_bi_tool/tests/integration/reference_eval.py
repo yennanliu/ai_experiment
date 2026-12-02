@@ -157,11 +157,27 @@ class Reference:
         raise ValueError(base)
 
     def evaluate(self, v) -> list[list]:
-        """Rows for a ValidatedSpec, in compiler column order (time, dims, metrics)."""
+        """Rows for a ValidatedSpec, in compiler column order (time, dims, metrics, transforms)."""
+        pop = any(t.type == "period_over_period" for t in v.transforms)
+        if not pop or not (v.time and v.time.start):
+            return _with_transforms(v, self._evaluate(v, v.time.start if v.time else None))
+        # Period-over-period: group without the range start (so earlier periods exist to
+        # compare with), compute the change, then keep only the buckets inside the range.
+        # Rows of the first bucket that fall before the range start stay out, as without the transform.
+        gap = (bucket(v.time.grain, v.time.start.isoformat()), v.time.start.isoformat())
+        everything = _with_transforms(v, self._evaluate(v, None, gap))
+        shown = {tuple(r[: 1 + len(v.dimensions)]) for r in self._evaluate(v, v.time.start)}
+        result = [r for r in everything if tuple(r[: 1 + len(v.dimensions)]) in shown]
+        # pct_of_total must be shares of what's shown: recompute it on the kept rows only.
+        return _with_transforms(v, [r[: _base_width(v)] for r in result], only="pct_of_total", keep=result)
+
+    def _evaluate(self, v, start, gap=None) -> list[list]:
         rows = self._rows(v.base_table)
         if v.time and (v.time.start or v.time.end):
             table, column = TIME_COLUMN[v.base_table]
-            rows = [r for r in rows if v.time.start.isoformat() <= r[table][column] < v.time.end.isoformat()]
+            rows = [r for r in rows if (start is None or start.isoformat() <= r[table][column])
+                    and r[table][column] < v.time.end.isoformat()
+                    and not (gap and gap[0] <= r[table][column][:10] < gap[1])]
         for f in v.filters:
             rows = [r for r in rows if _passes(DIMS[f.field](r), f.op, f.values)]
 
@@ -178,3 +194,41 @@ class Reference:
         if not (v.time and v.time.grain) and not v.dimensions and not groups:
             groups[()] = []  # an aggregate with no GROUP BY always returns one row
         return [list(key) + [METRICS[m](members) for m in v.metrics] for key, members in groups.items()]
+
+
+def _base_width(v) -> int:
+    return (1 if v.time and v.time.grain else 0) + len(v.dimensions) + len(v.metrics)
+
+
+def previous_bucket(grain: str, label: str) -> str:
+    day = dt.date.fromisoformat(label)
+    if grain == "day":
+        return (day - dt.timedelta(days=1)).isoformat()
+    if grain == "week":
+        return (day - dt.timedelta(days=7)).isoformat()
+    months = {"month": 1, "quarter": 3, "year": 12}[grain]
+    index = day.year * 12 + day.month - 1 - months
+    return dt.date(index // 12, index % 12 + 1, 1).isoformat()
+
+
+def _with_transforms(v, rows: list[list], only: str | None = None, keep: list[list] | None = None) -> list[list]:
+    """Append one column per transform; `keep` supplies already computed values for the others."""
+    has_grain = bool(v.time and v.time.grain)
+    n_keys = (1 if has_grain else 0) + len(v.dimensions)
+    out = []
+    for i, row in enumerate(rows):
+        extra = []
+        for j, t in enumerate(v.transforms):
+            m = n_keys + v.metrics.index(t.metric)
+            if only and t.type != only:
+                extra.append(keep[i][_base_width(v) + j])
+            elif t.type == "pct_of_total":
+                peers = [r[m] for r in rows if (not has_grain or r[0] == row[0]) and r[m] is not None]
+                total = sum(peers) if peers else None
+                extra.append(None if row[m] is None or not total else row[m] / total)
+            else:
+                prev_key = (previous_bucket(v.time.grain, row[0]), *row[1:n_keys])
+                prev = next((r for r in rows if tuple(r[:n_keys]) == prev_key), None)
+                extra.append(None if prev is None or row[m] is None or not prev[m] else row[m] / prev[m] - 1)
+        out.append(row + extra)
+    return out

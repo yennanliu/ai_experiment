@@ -50,6 +50,7 @@ class Dimension:
     table: str
     type: str | None = None
     description: str = ""
+    label: str | None = None
     sample_values: bool = False
     aliases: list[str] = field(default_factory=list)
     columns_used: frozenset[tuple[str, str]] = frozenset()
@@ -70,6 +71,7 @@ class Metric:
     additive: bool = False
     format: str | None = None
     description: str = ""
+    label: str | None = None
     aliases: list[str] = field(default_factory=list)
     numerator: str | None = None
     denominator: str | None = None
