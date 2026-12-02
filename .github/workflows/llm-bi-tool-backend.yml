@@ -1,0 +1,57 @@
+# Backend CI for dev/llm_bi_tool (doc/plan.md §7).
+# Runs on every PR that touches the project, and on pushes to main.
+name: llm-bi-tool backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dev/llm_bi_tool/**'
+      - '.github/workflows/llm-bi-tool-backend.yml'
+  pull_request:
+    paths:
+      - 'dev/llm_bi_tool/**'
+      - '.github/workflows/llm-bi-tool-backend.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: dev/llm_bi_tool
+
+jobs:
+  contract:
+    name: contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: dev/llm_bi_tool/uv.lock
+      - name: Install
+        run: uv sync --locked
+      - name: Contract tests
+        run: uv run pytest tests/contract -q
+
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: dev/llm_bi_tool/uv.lock
+      - name: Install
+        run: uv sync --locked
+      - name: Unit, integration and API tests with coverage
+        run: >-
+          uv run pytest tests --ignore=tests/contract -q
+          --cov=llm_bi --cov=scripts --cov-branch
+          --cov-report=term-missing:skip-covered
+          --cov-fail-under=90
+      - name: Sample DB seeds
+        run: uv run python scripts/seed_sample_db.py --out /tmp/sample.db
