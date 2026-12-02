@@ -100,3 +100,18 @@ pre.sql { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius
 .trash-list { list-style: none; padding: 0; }
 .trash-item { display: flex; justify-content: space-between; align-items: center; background: var(--panel);
   border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 8px; }
+.history { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; }
+.history__title { font-size: 1rem; margin: 0 0 8px; }
+.history__toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: .85rem; }
+.history__list { list-style: none; margin: 0; padding: 0; }
+.history__item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--border); }
+.history__body { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
+.history__line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.history__time { margin-left: auto; font-size: .8rem; }
+.history__prompt { font-style: italic; }
+.history__actions { display: flex; gap: 6px; margin-top: 4px; }
+.badge:not(.badge--warning) { background: var(--bg); border: 1px solid var(--border); }
+.diff { margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 8px; }
+.diff h3 { font-size: .95rem; margin: 0 0 6px; }
+.readonly-banner { display: flex; justify-content: space-between; align-items: center; background: #fff8e6;
+  border: 1px solid #f3d9a6; border-radius: var(--radius); padding: 8px 12px; margin-bottom: 12px; }

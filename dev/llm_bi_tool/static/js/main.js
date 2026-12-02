@@ -6,6 +6,7 @@ import { renderShell } from './views/shell.js';
 import { renderReportList } from './views/report_list.js';
 import { createReportView } from './views/report_view.js';
 import { createEditor } from './views/report_toolbar.js';
+import { createHistory } from './views/history_panel.js';
 import { renderTrash } from './views/trash.js';
 import { showError } from './views/toast.js';
 
@@ -19,9 +20,15 @@ let reportView;
 const editor = createEditor({
   api, store, getView: () => reportView,
   onDeleted: () => { location.hash = '#/'; },
+  extraToolbar: () => history.toggleButton(),
+});
+const history = createHistory({
+  api, getView: () => reportView,
+  onRestored: (r) => editor.upsertSummary(r),
 });
 reportView = createReportView(areas.canvas, {
   api, store, toolbar: () => editor.toolbar(), menuFor: (c) => editor.menuFor(c),
+  afterHeader: (_report, slot) => history.attach(slot),
 });
 
 function parseRoute() {
@@ -70,4 +77,4 @@ async function loadReports() {
 route();
 loadReports();
 
-export { api, store, areas, reportView, editor };
+export { api, store, areas, reportView, editor, history };
