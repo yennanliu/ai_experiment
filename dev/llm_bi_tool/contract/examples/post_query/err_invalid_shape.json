@@ -1,0 +1,26 @@
+{
+  "body_valid": false,
+  "note": "The body breaks query_spec.json on purpose; the server answers invalid_shape.",
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "body": {
+      "spec": {
+        "metrics": "revenue"
+      }
+    }
+  },
+  "status": 400,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "validate",
+        "code": "invalid_shape",
+        "message": "metrics must be a list of names.",
+        "suggestions": [],
+        "path": "metrics"
+      }
+    ]
+  }
+}

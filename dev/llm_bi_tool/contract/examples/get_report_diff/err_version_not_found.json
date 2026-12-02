@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/diff",
+    "query": {
+      "from": "1",
+      "to": "9"
+    }
+  },
+  "status": 404,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "store",
+        "code": "version_not_found",
+        "message": "Report 1 has no version 9.",
+        "suggestions": [],
+        "path": "to"
+      }
+    ]
+  }
+}

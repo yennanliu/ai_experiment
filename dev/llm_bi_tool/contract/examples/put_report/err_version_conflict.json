@@ -1,0 +1,71 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/reports/1",
+    "body": {
+      "base_version": 2,
+      "doc": {
+        "spec_format": 1,
+        "name": "Sales Overview",
+        "description": "Monthly sales health",
+        "charts": [
+          {
+            "id": "c_7f3a",
+            "title": "Revenue by region",
+            "query_spec": {
+              "metrics": [
+                "revenue"
+              ],
+              "dimensions": [
+                "region"
+              ],
+              "time": {
+                "grain": "month",
+                "range": "last_3_months"
+              }
+            },
+            "viz_spec": {
+              "type": "line",
+              "x": "month",
+              "y": [
+                "revenue"
+              ],
+              "series": "region"
+            }
+          },
+          {
+            "id": "c_91b0",
+            "title": "Average order value",
+            "query_spec": {
+              "metrics": [
+                "aov"
+              ],
+              "time": {
+                "grain": "month",
+                "range": "this_month"
+              }
+            },
+            "viz_spec": {
+              "type": "kpi",
+              "compare": "period_over_period"
+            }
+          }
+        ]
+      },
+      "source": "ui"
+    }
+  },
+  "status": 409,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "store",
+        "code": "version_conflict",
+        "message": "This report changed elsewhere (now at version 3, you edited version 2). Reload the latest version.",
+        "suggestions": [],
+        "path": "base_version"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/reports",
+    "body": {
+      "name": "Sales Overview"
+    }
+  },
+  "status": 409,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "store",
+        "code": "name_taken",
+        "message": "A report called 'Sales Overview' already exists.",
+        "suggestions": [],
+        "path": "name"
+      }
+    ]
+  }
+}

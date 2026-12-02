@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/metric_catalog.json",
+  "title": "Metric catalog",
+  "type": "object",
+  "properties": {
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "model_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string",
+            "minLength": 1
+          },
+          "table": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "type": {
+            "enum": [
+              "simple",
+              "ratio"
+            ]
+          },
+          "format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "currency",
+                  "percent",
+                  "number",
+                  "integer"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "$ref": "common.json#/$defs/identifier"
+            }
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "sql",
+          "table",
+          "type",
+          "format",
+          "aliases",
+          "available",
+          "unavailable_reason"
+        ]
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string",
+            "minLength": 1
+          },
+          "table": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "type": {
+            "enum": [
+              "string",
+              "number",
+              "date"
+            ]
+          },
+          "values": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "sql",
+          "table",
+          "type",
+          "values",
+          "available",
+          "unavailable_reason"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "model_version",
+    "model_hash",
+    "metrics",
+    "dimensions"
+  ]
+}

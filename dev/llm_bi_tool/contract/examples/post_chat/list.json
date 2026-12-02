@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "text": "show me my reports"
+    }
+  },
+  "status": 200,
+  "response": {
+    "intent": "list",
+    "message": "You have 2 reports.",
+    "reports": [
+      {
+        "id": 1,
+        "name": "Sales Overview",
+        "current_version": 3,
+        "chart_count": 2,
+        "updated_at": "2026-12-01T17:40:02+08:00",
+        "deleted_at": null
+      },
+      {
+        "id": 2,
+        "name": "My charts",
+        "current_version": 1,
+        "chart_count": 0,
+        "updated_at": "2026-11-28T09:12:00+08:00",
+        "deleted_at": null
+      }
+    ]
+  }
+}

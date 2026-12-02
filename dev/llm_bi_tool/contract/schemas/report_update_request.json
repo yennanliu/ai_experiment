@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/report_update_request.json",
+  "title": "Save new version request",
+  "description": "Rejected with version_conflict (409) if base_version is not the current version.",
+  "type": "object",
+  "properties": {
+    "base_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "doc": {
+      "$ref": "report_doc.json"
+    },
+    "source": {
+      "enum": [
+        "ui",
+        "nl"
+      ]
+    },
+    "prompt": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "base_version",
+    "doc",
+    "source"
+  ]
+}

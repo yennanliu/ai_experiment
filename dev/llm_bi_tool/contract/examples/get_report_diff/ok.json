@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/diff",
+    "query": {
+      "from": "1",
+      "to": "3"
+    }
+  },
+  "status": 200,
+  "response": {
+    "report_id": 1,
+    "from": 1,
+    "to": 3,
+    "changes": [
+      {
+        "kind": "chart_added",
+        "chart_id": "c_91b0",
+        "text": "Added chart 'Average order value'"
+      },
+      {
+        "kind": "chart_changed",
+        "chart_id": "c_7f3a",
+        "text": "Chart 'Revenue by region': type bar → line"
+      }
+    ]
+  }
+}

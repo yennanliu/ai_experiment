@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/report_data.json",
+  "title": "Report data",
+  "description": "One entry per chart, in document order. A failing chart has error instead of result.",
+  "type": "object",
+  "properties": {
+    "report_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "chart_id": {
+                "$ref": "common.json#/$defs/chart_id"
+              },
+              "result": {
+                "$ref": "query_result.json"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "chart_id",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "chart_id": {
+                "$ref": "common.json#/$defs/chart_id"
+              },
+              "error": {
+                "$ref": "error.json"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "chart_id",
+              "error"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "report_id",
+    "version",
+    "charts"
+  ]
+}

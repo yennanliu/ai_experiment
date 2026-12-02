@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/charts/c_zzzz/csv"
+  },
+  "status": 404,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "store",
+        "code": "chart_not_found",
+        "message": "Report 1 has no chart c_zzzz.",
+        "suggestions": [],
+        "path": null
+      }
+    ]
+  }
+}

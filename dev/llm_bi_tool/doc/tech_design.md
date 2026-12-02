@@ -543,17 +543,24 @@ Exact reproduction of an old number would also need a data snapshot; that is out
 
 ## 8. Error handling and edge cases
 
-**Principle:** every failure is caught at a named stage, returns a specific message (and suggestions where possible), is logged, and never produces an unverified number. Error response shape:
+**Principle:** every failure is caught at a named stage, returns a specific message (and suggestions where possible), is logged, and never produces an unverified number. Error response shape (`contract/schemas/error.json`; every error found is listed):
 
 ```json
 {
   "status": "rejected",
-  "stage": "validate",
-  "code": "unknown_dimension",
-  "message": "I don't have a dimension called 'country'. Did you mean 'region'?",
-  "suggestions": ["region"]
+  "errors": [
+    {
+      "stage": "validate",
+      "code": "unknown_dimension",
+      "message": "I don't have a dimension called 'country'. Did you mean 'region'?",
+      "suggestions": ["region"],
+      "path": "dimensions[0]"
+    }
+  ]
 }
 ```
+
+The full list of codes, their stage and HTTP status is `contract/error_codes.json`.
 
 | Case | Where caught | Behaviour |
 |---|---|---|

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/query_request.json",
+  "title": "Run query request",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "$ref": "query_spec.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "spec"
+  ]
+}

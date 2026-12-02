@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "endpoints": [
+    {
+      "id": "get_health",
+      "method": "GET",
+      "path": "/api/health",
+      "response_schema": "health",
+      "error_codes": [],
+      "summary": "Liveness check."
+    },
+    {
+      "id": "post_query",
+      "method": "POST",
+      "path": "/api/query",
+      "request_schema": "query_request",
+      "response_schema": "query_result",
+      "error_codes": [
+        "malformed_request",
+        "invalid_shape",
+        "unknown_metric",
+        "unknown_dimension",
+        "metric_unavailable",
+        "too_many_dimensions",
+        "incompatible_metrics",
+        "no_join_path",
+        "fanout_join",
+        "unknown_filter_field",
+        "bad_filter_values",
+        "op_not_allowed_for_type",
+        "bad_value_type",
+        "unknown_value",
+        "no_time_column",
+        "unknown_time_range",
+        "invalid_time_range",
+        "too_many_points",
+        "sort_field_not_selected",
+        "transform_invalid",
+        "transform_needs_time",
+        "compile_error",
+        "guard_multiple_statements",
+        "guard_not_select",
+        "guard_forbidden",
+        "guard_missing_limit",
+        "guard_unknown_table",
+        "guard_forbidden_function",
+        "guard_explain_failed",
+        "query_timeout",
+        "execution_error"
+      ],
+      "summary": "Run a query spec directly (no LLM)."
+    },
+    {
+      "id": "get_metrics",
+      "method": "GET",
+      "path": "/api/metrics",
+      "response_schema": "metric_catalog",
+      "error_codes": [],
+      "summary": "Metric and dimension catalog, including unavailable items and why."
+    },
+    {
+      "id": "get_schema",
+      "method": "GET",
+      "path": "/api/schema",
+      "response_schema": "schema_info",
+      "error_codes": [],
+      "summary": "Introspected data-source schema."
+    },
+    {
+      "id": "get_reports",
+      "method": "GET",
+      "path": "/api/reports",
+      "response_schema": "reports_list",
+      "error_codes": [],
+      "query": {
+        "deleted": "true → list deleted reports (trash) instead"
+      },
+      "summary": "List active reports, most recently updated first."
+    },
+    {
+      "id": "post_reports",
+      "method": "POST",
+      "path": "/api/reports",
+      "request_schema": "report_create_request",
+      "response_schema": "report",
+      "success_status": 201,
+      "error_codes": [
+        "malformed_request",
+        "name_taken",
+        "invalid_shape",
+        "unknown_metric",
+        "unknown_dimension",
+        "metric_unavailable",
+        "too_many_dimensions",
+        "incompatible_metrics",
+        "no_join_path",
+        "fanout_join",
+        "unknown_filter_field",
+        "bad_filter_values",
+        "op_not_allowed_for_type",
+        "bad_value_type",
+        "unknown_value",
+        "no_time_column",
+        "unknown_time_range",
+        "invalid_time_range",
+        "too_many_points",
+        "sort_field_not_selected",
+        "transform_invalid",
+        "transform_needs_time"
+      ],
+      "summary": "Create a report (version 1). Chart specs are validated."
+    },
+    {
+      "id": "get_report",
+      "method": "GET",
+      "path": "/api/reports/{report_id}",
+      "response_schema": "report",
+      "error_codes": [
+        "report_not_found"
+      ],
+      "summary": "Current version of a report."
+    },
+    {
+      "id": "put_report",
+      "method": "PUT",
+      "path": "/api/reports/{report_id}",
+      "request_schema": "report_update_request",
+      "response_schema": "report",
+      "error_codes": [
+        "malformed_request",
+        "report_not_found",
+        "version_conflict",
+        "name_taken",
+        "invalid_shape",
+        "unknown_metric",
+        "unknown_dimension",
+        "metric_unavailable",
+        "too_many_dimensions",
+        "incompatible_metrics",
+        "no_join_path",
+        "fanout_join",
+        "unknown_filter_field",
+        "bad_filter_values",
+        "op_not_allowed_for_type",
+        "bad_value_type",
+        "unknown_value",
+        "no_time_column",
+        "unknown_time_range",
+        "invalid_time_range",
+        "too_many_points",
+        "sort_field_not_selected",
+        "transform_invalid",
+        "transform_needs_time"
+      ],
+      "summary": "Save a new version (append-only)."
+    },
+    {
+      "id": "delete_report",
+      "method": "DELETE",
+      "path": "/api/reports/{report_id}",
+      "response_schema": "delete_response",
+      "error_codes": [
+        "report_not_found"
+      ],
+      "summary": "Soft delete."
+    },
+    {
+      "id": "post_report_undelete",
+      "method": "POST",
+      "path": "/api/reports/{report_id}/undelete",
+      "response_schema": "report",
+      "error_codes": [
+        "report_not_found",
+        "name_taken"
+      ],
+      "summary": "Restore a deleted report."
+    },
+    {
+      "id": "get_report_data",
+      "method": "GET",
+      "path": "/api/reports/{report_id}/data",
+      "response_schema": "report_data",
+      "error_codes": [
+        "report_not_found",
+        "version_not_found"
+      ],
+      "query": {
+        "version": "optional; default current"
+      },
+      "summary": "Run every chart; per-chart result or error."
+    },
+    {
+      "id": "get_report_versions",
+      "method": "GET",
+      "path": "/api/reports/{report_id}/versions",
+      "response_schema": "versions_list",
+      "error_codes": [
+        "report_not_found"
+      ],
+      "summary": "Version history, newest first."
+    },
+    {
+      "id": "get_report_version",
+      "method": "GET",
+      "path": "/api/reports/{report_id}/versions/{version}",
+      "response_schema": "report",
+      "error_codes": [
+        "report_not_found",
+        "version_not_found"
+      ],
+      "summary": "One version's document."
+    },
+    {
+      "id": "post_report_version_restore",
+      "method": "POST",
+      "path": "/api/reports/{report_id}/versions/{version}/restore",
+      "request_schema": "restore_request",
+      "response_schema": "report",
+      "error_codes": [
+        "malformed_request",
+        "report_not_found",
+        "version_not_found",
+        "version_conflict"
+      ],
+      "summary": "Copy an old version into a new current version."
+    },
+    {
+      "id": "get_report_diff",
+      "method": "GET",
+      "path": "/api/reports/{report_id}/diff",
+      "response_schema": "diff",
+      "error_codes": [
+        "malformed_request",
+        "report_not_found",
+        "version_not_found"
+      ],
+      "query": {
+        "from": "version number (required)",
+        "to": "version number (required)"
+      },
+      "summary": "Readable diff of two versions."
+    },
+    {
+      "id": "get_chart_csv",
+      "method": "GET",
+      "path": "/api/reports/{report_id}/charts/{chart_id}/csv",
+      "content_type": "text/csv",
+      "error_codes": [
+        "report_not_found",
+        "chart_not_found",
+        "invalid_shape",
+        "unknown_metric",
+        "unknown_dimension",
+        "metric_unavailable",
+        "too_many_dimensions",
+        "incompatible_metrics",
+        "no_join_path",
+        "fanout_join",
+        "unknown_filter_field",
+        "bad_filter_values",
+        "op_not_allowed_for_type",
+        "bad_value_type",
+        "unknown_value",
+        "no_time_column",
+        "unknown_time_range",
+        "invalid_time_range",
+        "too_many_points",
+        "sort_field_not_selected",
+        "transform_invalid",
+        "transform_needs_time",
+        "compile_error",
+        "guard_multiple_statements",
+        "guard_not_select",
+        "guard_forbidden",
+        "guard_missing_limit",
+        "guard_unknown_table",
+        "guard_forbidden_function",
+        "guard_explain_failed",
+        "query_timeout",
+        "execution_error"
+      ],
+      "summary": "Download one chart's result of the current version as CSV (header row = column labels)."
+    },
+    {
+      "id": "post_chat",
+      "method": "POST",
+      "path": "/api/chat",
+      "request_schema": "chat_request",
+      "response_schema": "chat_response",
+      "error_codes": [
+        "malformed_request",
+        "report_not_found",
+        "llm_unavailable",
+        "llm_invalid_output",
+        "invalid_shape",
+        "unknown_metric",
+        "unknown_dimension",
+        "metric_unavailable",
+        "too_many_dimensions",
+        "incompatible_metrics",
+        "no_join_path",
+        "fanout_join",
+        "unknown_filter_field",
+        "bad_filter_values",
+        "op_not_allowed_for_type",
+        "bad_value_type",
+        "unknown_value",
+        "no_time_column",
+        "unknown_time_range",
+        "invalid_time_range",
+        "too_many_points",
+        "sort_field_not_selected",
+        "transform_invalid",
+        "transform_needs_time"
+      ],
+      "summary": "Natural-language request → intent + preview/answer/clarification/confirm. Never saves anything."
+    }
+  ]
+}

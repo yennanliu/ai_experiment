@@ -1,0 +1,35 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "body": {
+      "spec": {
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time": {
+          "grain": "day",
+          "range": "all_time"
+        }
+      }
+    }
+  },
+  "status": 504,
+  "response": {
+    "status": "error",
+    "errors": [
+      {
+        "stage": "execute",
+        "code": "query_timeout",
+        "message": "The query took longer than 10 s. Try grain 'month' or a shorter range.",
+        "suggestions": [
+          "month"
+        ],
+        "path": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/viz_spec.json",
+  "title": "Visualization spec",
+  "type": "object",
+  "properties": {
+    "type": {
+      "enum": [
+        "line",
+        "bar",
+        "pie",
+        "table",
+        "kpi"
+      ]
+    },
+    "x": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "y": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "series": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stacked": {
+      "type": "boolean"
+    },
+    "compare": {
+      "anyOf": [
+        {
+          "enum": [
+            "period_over_period"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "type"
+  ]
+}

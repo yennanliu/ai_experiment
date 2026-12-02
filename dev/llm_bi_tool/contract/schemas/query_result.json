@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/query_result.json",
+  "title": "Query result",
+  "description": "spec is the normalized spec actually run (aliases resolved, absolute dates). Cells: dates as ISO strings, NULL as null (never 0).",
+  "type": "object",
+  "properties": {
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "time",
+              "dimension",
+              "metric",
+              "transform"
+            ]
+          },
+          "type": {
+            "enum": [
+              "string",
+              "number",
+              "date"
+            ]
+          },
+          "format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "currency",
+                  "percent",
+                  "number",
+                  "integer"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "label",
+          "role",
+          "type",
+          "format"
+        ]
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.json#/$defs/cell"
+        }
+      }
+    },
+    "spec": {
+      "$ref": "query_spec.json"
+    },
+    "interpretation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sql": {
+      "type": "string",
+      "minLength": 1
+    },
+    "params": {
+      "type": "object"
+    },
+    "resolved_time": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "start": {
+              "anyOf": [
+                {
+                  "$ref": "common.json#/$defs/date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "end": {
+              "anyOf": [
+                {
+                  "$ref": "common.json#/$defs/date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "grain": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "day",
+                    "week",
+                    "month",
+                    "quarter",
+                    "year"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end",
+            "grain"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metrics_used": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "sql"
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/warning"
+      }
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "$ref": "common.json#/$defs/datetime"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "columns",
+    "rows",
+    "spec",
+    "interpretation",
+    "sql",
+    "params",
+    "resolved_time",
+    "metrics_used",
+    "warnings",
+    "row_count",
+    "truncated",
+    "as_of",
+    "duration_ms"
+  ]
+}

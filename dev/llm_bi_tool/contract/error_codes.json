@@ -1,0 +1,306 @@
+{
+  "codes": [
+    {
+      "code": "malformed_request",
+      "kind": "error",
+      "stage": "request",
+      "http_status": 422,
+      "message": "The request body or parameters are malformed."
+    },
+    {
+      "code": "invalid_shape",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "The request doesn't have the expected structure."
+    },
+    {
+      "code": "unknown_metric",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "There is no metric with that name."
+    },
+    {
+      "code": "unknown_dimension",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "There is no dimension with that name."
+    },
+    {
+      "code": "metric_unavailable",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That metric or dimension is defined but unavailable because the data source doesn't match the model."
+    },
+    {
+      "code": "too_many_dimensions",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "At most 2 dimensions (plus time) are supported."
+    },
+    {
+      "code": "incompatible_metrics",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "These metrics come from different base tables and can't be shown together yet."
+    },
+    {
+      "code": "no_join_path",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That dimension can't be reached from the metric's table."
+    },
+    {
+      "code": "fanout_join",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Splitting this metric by that dimension would count rows more than once."
+    },
+    {
+      "code": "unknown_filter_field",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Filters can only use dimensions."
+    },
+    {
+      "code": "bad_filter_values",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Wrong number of values for this filter operator."
+    },
+    {
+      "code": "op_not_allowed_for_type",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That operator doesn't work for this dimension's type."
+    },
+    {
+      "code": "bad_value_type",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "A filter value doesn't match the dimension's type."
+    },
+    {
+      "code": "unknown_value",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "That value doesn't exist for this dimension."
+    },
+    {
+      "code": "no_time_column",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "This metric has no time column, so time grain/range can't be used."
+    },
+    {
+      "code": "unknown_time_range",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "Unknown relative time range."
+    },
+    {
+      "code": "invalid_time_range",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "The time range is empty or reversed."
+    },
+    {
+      "code": "too_many_points",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "This would produce too many points to chart; try a coarser grain or shorter range."
+    },
+    {
+      "code": "sort_field_not_selected",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "You can only sort by a selected metric, dimension or the time column."
+    },
+    {
+      "code": "transform_invalid",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "The transform refers to a metric that isn't selected."
+    },
+    {
+      "code": "transform_needs_time",
+      "kind": "error",
+      "stage": "validate",
+      "http_status": 400,
+      "message": "This transform needs a time grain."
+    },
+    {
+      "code": "compile_error",
+      "kind": "error",
+      "stage": "compile",
+      "http_status": 500,
+      "message": "Internal error while building SQL (a bug; it has been logged)."
+    },
+    {
+      "code": "guard_multiple_statements",
+      "kind": "error",
+      "stage": "guard",
+      "http_status": 500,
+      "message": "Generated SQL failed a safety check (a bug; it has been logged)."
+    },
+    {
+      "code": "guard_not_select",
+      "kind": "error",
+      "stage": "guard",
+      "http_status": 500,
+      "message": "Generated SQL failed a safety check (a bug; it has been logged)."
+    },
+    {
+      "code": "guard_forbidden",
+      "kind": "error",
+      "stage": "guard",
+      "http_status": 500,
+      "message": "Generated SQL failed a safety check (a bug; it has been logged)."
+    },
+    {
+      "code": "guard_missing_limit",
+      "kind": "error",
+      "stage": "guard",
+      "http_status": 500,
+      "message": "Generated SQL failed a safety check (a bug; it has been logged)."
+    },
+    {
+      "code": "guard_unknown_table",
+      "kind": "error",
+      "stage": "guard",
+      "http_status": 500,
+      "message": "Generated SQL failed a safety check (a bug; it has been logged)."
+    },
+    {
+      "code": "guard_forbidden_function",
+      "kind": "error",
+      "stage": "guard",
+      "http_status": 500,
+      "message": "Generated SQL failed a safety check (a bug; it has been logged)."
+    },
+    {
+      "code": "guard_explain_failed",
+      "kind": "error",
+      "stage": "guard",
+      "http_status": 500,
+      "message": "Generated SQL failed a safety check (a bug; it has been logged)."
+    },
+    {
+      "code": "query_timeout",
+      "kind": "error",
+      "stage": "execute",
+      "http_status": 504,
+      "message": "The query took too long; try a coarser grain or a shorter range."
+    },
+    {
+      "code": "execution_error",
+      "kind": "error",
+      "stage": "execute",
+      "http_status": 500,
+      "message": "The database returned an error."
+    },
+    {
+      "code": "llm_unavailable",
+      "kind": "error",
+      "stage": "llm",
+      "http_status": 503,
+      "message": "The language model is unavailable; saved reports and buttons still work."
+    },
+    {
+      "code": "llm_invalid_output",
+      "kind": "error",
+      "stage": "llm",
+      "http_status": 502,
+      "message": "The language model returned something we couldn't use."
+    },
+    {
+      "code": "report_not_found",
+      "kind": "error",
+      "stage": "store",
+      "http_status": 404,
+      "message": "Report not found."
+    },
+    {
+      "code": "version_not_found",
+      "kind": "error",
+      "stage": "store",
+      "http_status": 404,
+      "message": "Version not found."
+    },
+    {
+      "code": "chart_not_found",
+      "kind": "error",
+      "stage": "store",
+      "http_status": 404,
+      "message": "Chart not found in this report."
+    },
+    {
+      "code": "version_conflict",
+      "kind": "error",
+      "stage": "store",
+      "http_status": 409,
+      "message": "This report changed elsewhere; reload the latest version."
+    },
+    {
+      "code": "name_taken",
+      "kind": "error",
+      "stage": "store",
+      "http_status": 409,
+      "message": "Another report already has this name."
+    },
+    {
+      "code": "empty_result",
+      "kind": "warning",
+      "stage": "check",
+      "message": "No data for this range and filters."
+    },
+    {
+      "code": "truncated",
+      "kind": "warning",
+      "stage": "check",
+      "message": "Only the first rows are shown."
+    },
+    {
+      "code": "null_metric",
+      "kind": "warning",
+      "stage": "check",
+      "message": "Some values are missing (shown as —)."
+    },
+    {
+      "code": "share_over_100",
+      "kind": "warning",
+      "stage": "check",
+      "message": "A share is above 100%; check the definition."
+    },
+    {
+      "code": "duplicate_group_keys",
+      "kind": "warning",
+      "stage": "check",
+      "message": "Some groups appear more than once; the numbers may be double counted."
+    },
+    {
+      "code": "reconciliation_mismatch",
+      "kind": "warning",
+      "stage": "check",
+      "message": "Group values don't add up to the total; the numbers may be wrong."
+    }
+  ]
+}

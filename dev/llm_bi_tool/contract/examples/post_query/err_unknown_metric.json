@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "body": {
+      "spec": {
+        "metrics": [
+          "revnue"
+        ],
+        "dimensions": [
+          "country"
+        ]
+      }
+    }
+  },
+  "status": 400,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "validate",
+        "code": "unknown_metric",
+        "message": "There is no metric called 'revnue'. Did you mean 'revenue'?",
+        "suggestions": [
+          "revenue"
+        ],
+        "path": "metrics[0]"
+      },
+      {
+        "stage": "validate",
+        "code": "unknown_dimension",
+        "message": "There is no dimension called 'country'. Did you mean 'region'?",
+        "suggestions": [
+          "region"
+        ],
+        "path": "dimensions[0]"
+      }
+    ]
+  }
+}

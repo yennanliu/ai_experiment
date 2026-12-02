@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "text": "show sales"
+    }
+  },
+  "status": 200,
+  "response": {
+    "intent": "clarify",
+    "message": "Which measure of sales do you mean?",
+    "clarification": {
+      "question": "Which measure of sales do you mean?",
+      "options": [
+        "Revenue",
+        "Order count",
+        "Average order value"
+      ]
+    }
+  }
+}

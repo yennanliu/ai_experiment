@@ -1,0 +1,51 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/reports/1/versions/1/restore",
+    "body": {
+      "base_version": 3
+    }
+  },
+  "status": 200,
+  "response": {
+    "id": 1,
+    "name": "Sales Overview",
+    "version": 4,
+    "current_version": 4,
+    "doc": {
+      "spec_format": 1,
+      "name": "Sales Overview",
+      "description": "Monthly sales health",
+      "charts": [
+        {
+          "id": "c_7f3a",
+          "title": "Revenue by region",
+          "query_spec": {
+            "metrics": [
+              "revenue"
+            ],
+            "dimensions": [
+              "region"
+            ],
+            "time": {
+              "grain": "month",
+              "range": "last_3_months"
+            }
+          },
+          "viz_spec": {
+            "type": "bar",
+            "x": "month",
+            "y": [
+              "revenue"
+            ],
+            "series": "region"
+          }
+        }
+      ]
+    },
+    "model_changed": false,
+    "created_at": "2026-11-28T09:12:00+08:00",
+    "updated_at": "2026-12-02T10:06:00+08:00",
+    "deleted_at": null
+  }
+}

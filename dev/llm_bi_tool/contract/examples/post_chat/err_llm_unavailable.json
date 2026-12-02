@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "text": "monthly revenue"
+    }
+  },
+  "status": 503,
+  "response": {
+    "status": "error",
+    "errors": [
+      {
+        "stage": "llm",
+        "code": "llm_unavailable",
+        "message": "The language model is unavailable right now. Saved reports and buttons still work.",
+        "suggestions": [],
+        "path": null
+      }
+    ]
+  }
+}

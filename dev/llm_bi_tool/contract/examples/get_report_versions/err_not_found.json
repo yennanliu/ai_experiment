@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/99/versions"
+  },
+  "status": 404,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "store",
+        "code": "report_not_found",
+        "message": "Report 99 not found.",
+        "suggestions": [],
+        "path": null
+      }
+    ]
+  }
+}

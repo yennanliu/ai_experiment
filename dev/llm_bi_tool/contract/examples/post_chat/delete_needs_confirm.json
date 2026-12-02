@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "text": "delete this report",
+      "context": {
+        "report_id": 1,
+        "version": 3,
+        "chart_id": null
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "intent": "delete_report",
+    "message": "Delete the report 'Sales Overview'? You can restore it later from Trash.",
+    "confirm": {
+      "action": "delete_report",
+      "report_id": 1,
+      "chart_id": null,
+      "name": "Sales Overview"
+    }
+  }
+}

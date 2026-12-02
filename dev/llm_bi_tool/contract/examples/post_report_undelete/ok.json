@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/reports/4/undelete"
+  },
+  "status": 200,
+  "response": {
+    "id": 4,
+    "name": "Churn (old)",
+    "version": 2,
+    "current_version": 2,
+    "doc": {
+      "spec_format": 1,
+      "name": "Churn (old)",
+      "charts": []
+    },
+    "model_changed": false,
+    "created_at": "2026-11-28T09:12:00+08:00",
+    "updated_at": "2026-11-28T09:15:30+08:00",
+    "deleted_at": null
+  }
+}

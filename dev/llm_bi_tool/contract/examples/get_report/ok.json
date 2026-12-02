@@ -1,0 +1,65 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1"
+  },
+  "status": 200,
+  "response": {
+    "id": 1,
+    "name": "Sales Overview",
+    "version": 3,
+    "current_version": 3,
+    "doc": {
+      "spec_format": 1,
+      "name": "Sales Overview",
+      "description": "Monthly sales health",
+      "charts": [
+        {
+          "id": "c_7f3a",
+          "title": "Revenue by region",
+          "query_spec": {
+            "metrics": [
+              "revenue"
+            ],
+            "dimensions": [
+              "region"
+            ],
+            "time": {
+              "grain": "month",
+              "range": "last_3_months"
+            }
+          },
+          "viz_spec": {
+            "type": "line",
+            "x": "month",
+            "y": [
+              "revenue"
+            ],
+            "series": "region"
+          }
+        },
+        {
+          "id": "c_91b0",
+          "title": "Average order value",
+          "query_spec": {
+            "metrics": [
+              "aov"
+            ],
+            "time": {
+              "grain": "month",
+              "range": "this_month"
+            }
+          },
+          "viz_spec": {
+            "type": "kpi",
+            "compare": "period_over_period"
+          }
+        }
+      ]
+    },
+    "model_changed": false,
+    "created_at": "2026-11-28T09:12:00+08:00",
+    "updated_at": "2026-12-01T17:40:02+08:00",
+    "deleted_at": null
+  }
+}
