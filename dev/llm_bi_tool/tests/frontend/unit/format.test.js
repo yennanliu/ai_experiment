@@ -71,3 +71,11 @@ test('columnsOf gives time columns the grain from resolved_time', () => {
   assert.equal(cols[1].grain, undefined);
   assert.equal(formatValue('2026-09-01', cols[0]), 'Sep 2026');
 });
+
+test('filterText for each op', async () => {
+  const { filterText } = await import('../../../static/js/lib/format.js');
+  assert.equal(filterText({ field: 'region', op: '=', values: ['North'] }), 'region = North');
+  assert.equal(filterText({ field: 'region', op: 'in', values: ['N', 'S'] }), 'region in (N, S)');
+  assert.equal(filterText({ field: 'amount', op: 'between', values: [1, 5] }), 'amount between 1 and 5');
+  assert.equal(filterText({ field: 'region', op: 'is null' }), 'region is empty');
+});
