@@ -26,6 +26,11 @@ def test_empty_result():
     assert "2026-09-01 to 2026-11-30" in w.message
 
 
+def test_truncated_with_total():
+    (w,) = check_result([REGION, REVENUE], [["North", 1.0], ["South", 2.0]], truncated=True, total_rows_hint=1234)
+    assert w.message == "Showing the first 2 of 1,234 rows."
+
+
 def test_truncated():
     (w,) = check_result([REGION, REVENUE], [["North", 1.0]], truncated=True, total_rows_hint=None)
     assert w.code == "truncated"

@@ -45,7 +45,7 @@ class ReportStore:
     def _report(self, report_id: int, active: bool = False) -> sqlite3.Row:
         row = self.conn.execute("SELECT * FROM reports WHERE id = ?", (report_id,)).fetchone()
         if row is None or (active and row["deleted_at"] is not None):
-            raise StoreError("report_not_found", f"Report {report_id} does not exist.")
+            raise StoreError("report_not_found", f"Report {report_id} not found.")
         return row
 
     def _version(self, report_id: int, version: int) -> sqlite3.Row:
@@ -62,6 +62,14 @@ class ReportStore:
         ).fetchone()
         if row is not None:
             raise StoreError("name_taken", f"An active report is already called '{name}'.{hint}", path)
+
+    def chart(self, report_id: int, chart_id: str) -> tuple[dict, dict]:
+        """(report at its current version, the chart) or chart_not_found."""
+        report = self.get(report_id)
+        for c in report["doc"]["charts"]:
+            if c["id"] == chart_id:
+                return report, c
+        raise StoreError("chart_not_found", f"Report {report_id} has no chart {chart_id}.")
 
     def _check_base(self, report: sqlite3.Row, base_version: int) -> None:
         if base_version != report["current_version"]:
@@ -214,8 +222,14 @@ class ReportStore:
 
     def diff(self, report_id: int, from_version: int, to_version: int) -> dict:
         self._report(report_id)
-        a = self._doc(self._version(report_id, from_version))
-        b = self._doc(self._version(report_id, to_version))
+        docs = []
+        for version, param in ((from_version, "from"), (to_version, "to")):
+            try:
+                docs.append(self._doc(self._version(report_id, version)))
+            except StoreError as exc:
+                exc.path = param
+                raise
+        a, b = docs
         return {"report_id": report_id, "from": from_version, "to": to_version, "changes": diff_docs(a, b)}
 
 

@@ -81,13 +81,25 @@ def test_null_metric_warning(service):
     assert "null_metric" in [w["code"] for w in result["warnings"]]
 
 
-def test_truncated_warning(service):
+def test_truncated_by_limit_reports_the_total(service):
+    # Contract example post_query/ok_truncated: more rows exist than shown → truncated, with the total.
     result = service.run({"metrics": ["revenue"], "time": {"grain": "day"}, "limit": 3})
-    assert result["truncated"] is False  # LIMIT 3 is what was asked for
+    assert result["truncated"] is True and result["row_count"] == 3
+    [w] = [w for w in result["warnings"] if w["code"] == "truncated"]
+    assert w["message"] == "Showing the first 3 of 21 rows."
+
+
+def test_limit_equal_to_total_is_not_truncated(service):
+    result = service.run({"metrics": ["revenue"], "dimensions": ["status"], "limit": 3})
+    assert result["row_count"] == 3 and result["truncated"] is False
+
+
+def test_truncated_by_row_cap(service):
     small = QueryService(service.source, now=lambda: NOW, max_rows=3)
     result = small.run({"metrics": ["revenue"], "time": {"grain": "day"}})
     assert result["truncated"] is True and result["row_count"] == 3
-    assert "truncated" in [w["code"] for w in result["warnings"]]
+    [w] = [w for w in result["warnings"] if w["code"] == "truncated"]
+    assert w["message"] == "Showing the first 3 of 21 rows."
 
 
 def test_reconciliation_catches_a_lying_join(tmp_path, fixture_db_path):
