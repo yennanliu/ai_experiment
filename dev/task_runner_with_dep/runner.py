@@ -1,46 +1,60 @@
-"""Run a task and its dependencies in topological order."""
+"""Run a task and every task after it, in order.
 
-VISITING, DONE = 1, 2
+Edge meaning: graph["A"] = ["B"] means A runs first, then B.
+"""
+
+from collections import deque
 
 
 def _validate(graph, start) -> None:
     if not isinstance(graph, dict):
-        raise ValueError("graph must be a dict of node -> list of dependencies")
+        raise ValueError("graph must be a dict of node -> list of next nodes")
     if not isinstance(start, str):
         raise ValueError("start must be a string")
-    for node, deps in graph.items():
+    for node, nexts in graph.items():
         if not isinstance(node, str):
             raise ValueError(f"node name must be a string: {node!r}")
-        if not isinstance(deps, list):
-            raise ValueError(f"dependencies of {node!r} must be a list")
-        for dep in deps:
-            if not isinstance(dep, str):
-                raise ValueError(f"dependency of {node!r} must be a string: {dep!r}")
+        if not isinstance(nexts, list):
+            raise ValueError(f"next nodes of {node!r} must be a list")
+        for nxt in nexts:
+            if not isinstance(nxt, str):
+                raise ValueError(f"next node of {node!r} must be a string: {nxt!r}")
 
 
 def run(graph: dict[str, list[str]], start: str) -> list[str] | bool:
-    """Return the executed order (dependencies first), or False on a cycle.
+    """Return the run order (start first), or False if a reachable cycle exists.
 
-    Iterative DFS, so long chains do not hit Python's recursion limit.
+    Kahn's algorithm on the part of the graph reachable from start: a task runs
+    once every task pointing to it has run. Ties keep list order. No recursion,
+    so long chains are fine.
     """
     _validate(graph, start)
-    state: dict[str, int] = {start: VISITING}
+
+    # 1. collect every task reachable from start
+    reachable = {start}
+    todo = [start]
+    while todo:
+        for nxt in graph.get(todo.pop(), []):
+            if nxt not in reachable:
+                reachable.add(nxt)
+                todo.append(nxt)
+
+    # 2. count incoming edges inside the reachable part
+    indegree = dict.fromkeys(reachable, 0)
+    for node in reachable:
+        for nxt in graph.get(node, []):
+            indegree[nxt] += 1
+
+    # 3. run tasks whose incoming edges are all done
     order: list[str] = []
-    stack = [(start, iter(graph.get(start, [])))]
+    ready = deque([start] if indegree[start] == 0 else [])
+    while ready:
+        node = ready.popleft()
+        order.append(node)  # "run" the task
+        for nxt in graph.get(node, []):
+            indegree[nxt] -= 1
+            if indegree[nxt] == 0:
+                ready.append(nxt)
 
-    while stack:
-        node, deps = stack[-1]
-        for dep in deps:
-            if state.get(dep) == DONE:
-                continue
-            if state.get(dep) == VISITING:
-                return False  # back edge: cycle
-            state[dep] = VISITING
-            stack.append((dep, iter(graph.get(dep, []))))
-            break
-        else:  # all dependencies done
-            stack.pop()
-            state[node] = DONE
-            order.append(node)  # "run" the task
-
-    return order
+    # 4. tasks left over are stuck in a cycle
+    return order if len(order) == len(reachable) else False

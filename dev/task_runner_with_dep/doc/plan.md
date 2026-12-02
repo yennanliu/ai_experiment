@@ -11,13 +11,13 @@ Rule for every phase: write the test first, watch it fail, implement, then run t
 
 Tests first (`tests/test_runner.py`):
 - single node with no deps → `["A"]`
-- chain `A→B→C` → `["C", "B", "A"]`
-- diamond `A→B,C; B,C→D` → `["D", "B", "C", "A"]`, each node once
+- chain `A→B→C` → `["A", "B", "C"]`
+- diamond `A→B,C; B,C→D` → `["A", "B", "C", "D"]`, each node once
 - only nodes reachable from start run
 - self-loop `A→A` → `False`
 - 2-node cycle `A→B→A` → `False`
 - cycle below start `A→B→C→B` → `False`
-- a dependency missing from the graph counts as a leaf
+- a next node missing from the graph counts as a leaf
 
 **Validate:** all runner tests pass.
 

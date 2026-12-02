@@ -1,7 +1,7 @@
 # Task Runner with Dependencies — POC Spec
 
 ## Goal
-Given a start node, run it and every task it depends on, in dependency order. Target: working in 30 minutes; iterate later.
+Given a start node, run it first, then every task after it, in order. Target: working in 30 minutes; iterate later.
 
 ## Scope
 - **In:** in-memory graph, a small API, one web page.
@@ -9,7 +9,7 @@ Given a start node, run it and every task it depends on, in dependency order. Ta
 - Graphs have fewer than 10 nodes. Assume valid input (happy path).
 
 ## Data Model
-The graph maps each node to the nodes it depends on:
+The graph maps each node to the nodes that run after it (`"A": ["B"]` means A, then B):
 ```json
 {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
 ```
@@ -17,25 +17,25 @@ The graph maps each node to the nodes it depends on:
 
 ## Behavior
 Input: one start node, e.g. `A`.
-1. Walk every node reachable from `A` through its dependencies.
-2. Detect cycles with DFS.
-3. If a cycle exists, return `false`: the task cannot be completed.
-4. Otherwise, run the nodes in topological order (dependencies first) and return the executed order.
+1. Collect every node reachable from `A`.
+2. Order them with Kahn's algorithm: a node runs once every node pointing to it has run.
+3. If some nodes never become ready, there is a cycle: return `false`.
+4. Otherwise, return the run order, start first.
 
 Examples:
-- Start `A` on the graph above → `["D", "B", "C", "A"]`
+- Start `A` on the graph above → `["A", "B", "C", "D"]`
 - `{"A": ["B"], "B": ["A"]}` → `false`
 
 ## API
 - `GET /graph`: return the current graph.
 - `PUT /graph`: replace the graph (JSON body).
 - `POST /run` with `{"start": "A"}`:
-  - success → `{"ok": true, "order": ["D", "B", "C", "A"]}`
+  - success → `{"ok": true, "order": ["A", "B", "C", "D"]}`
   - cycle → `{"ok": false, "order": null}`
 
 ## UI
 One static HTML page that:
-- lists the current nodes and their dependencies;
+- lists the current nodes and the nodes after each;
 - lets the user edit the graph as JSON and save it;
 - takes a start node and has a **Run** button;
 - shows the executed order, or "Cycle detected: cannot complete."

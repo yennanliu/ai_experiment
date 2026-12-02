@@ -24,7 +24,7 @@ def test_put_replaces_graph(client):
 
 def test_run_ok(client):
     r = client.post("/run", json={"start": "A"})
-    assert r.json() == {"ok": True, "order": ["D", "B", "C", "A"]}
+    assert r.json() == {"ok": True, "order": ["A", "B", "C", "D"]}
 
 
 def test_run_cycle(client):
@@ -69,9 +69,9 @@ def test_put_empty_graph_then_run_is_404(client):
 
 # ---------- more graphs through the API ----------
 
-def test_run_dependency_missing_from_graph(client):
+def test_run_next_node_missing_from_graph(client):
     client.put("/graph", json={"A": ["B"]})
-    assert client.post("/run", json={"start": "A"}).json() == {"ok": True, "order": ["B", "A"]}
+    assert client.post("/run", json={"start": "A"}).json() == {"ok": True, "order": ["A", "B"]}
 
 
 def test_run_ignores_unreachable_cycle(client):
@@ -88,4 +88,4 @@ def test_run_does_not_change_graph(client):
 def test_run_uses_latest_graph(client):
     client.put("/graph", json={"A": ["B"], "B": []})
     client.put("/graph", json={"A": ["C"], "C": []})
-    assert client.post("/run", json={"start": "A"}).json()["order"] == ["C", "A"]
+    assert client.post("/run", json={"start": "A"}).json()["order"] == ["A", "C"]
