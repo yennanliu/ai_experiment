@@ -20,6 +20,8 @@ OWNERS = {
     "execute": ["tests/integration/test_executor.py"],
     "compile": ["tests/integration/test_query_service.py"],
     "check": ["tests/unit/test_checks.py"],
+    "store": ["tests/unit/test_versions.py", "tests/api/test_api.py"],
+    "request": ["tests/api/test_api.py"],
 }
 
 
