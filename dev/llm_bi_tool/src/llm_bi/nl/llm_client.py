@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import logging
+import os
 from typing import Protocol
 
 
@@ -80,6 +81,9 @@ class AnthropicClient:
     def _sdk(self):
         if self._client is None:
             import anthropic
+
+            if not (self._options["api_key"] or os.environ.get("ANTHROPIC_API_KEY")):
+                raise LLMUnavailable("No LLM API key is configured (set LLM_API_KEY).")
 
             self._client = anthropic.Anthropic(**self._options)
         return self._client
