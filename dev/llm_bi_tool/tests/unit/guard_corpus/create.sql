@@ -1,0 +1,1 @@
+CREATE TABLE evil (x INTEGER)
