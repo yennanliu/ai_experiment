@@ -1,0 +1,13 @@
+version: 1
+tables:
+  orders:
+    primary_key: id
+    time_column: created_at
+    joins:
+      customers: { on: "orders.customer_id = customers.id", type: many_to_one }
+  customers:
+    primary_key: id
+metrics:
+  revenue:
+    table: orders
+    sql: "SUM(orders.amount"
