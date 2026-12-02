@@ -73,15 +73,11 @@ def test_missing_column_in_filter(tmp_path, fixture_db):
 
 
 def test_missing_table(tmp_path, fixture_db):
-    model = variant(
-        tmp_path,
-        "metrics:\n",
-        "metrics:\n  refund_total:\n    table: refunds\n    sql: \"SUM(refunds.amount)\"\n",
-    )
-    # the loader needs the table declared; declare it too
-    path = tmp_path / "m.yaml"
-    path.write_text(path.read_text().replace("tables:\n", "tables:\n  refunds:\n    primary_key: id\n", 1))
-    model = check_schema(load_model(path), fixture_db)
+    text = MODEL.read_text()
+    text = text.replace("tables:\n", "tables:\n  refunds:\n    primary_key: id\n", 1)
+    text = text.replace("metrics:\n", 'metrics:\n  refund_total:\n    table: refunds\n    sql: "SUM(refunds.amount)"\n', 1)
+    (tmp_path / "m.yaml").write_text(text)
+    model = check_schema(load_model(tmp_path / "m.yaml"), fixture_db)
     assert not model.is_available("table", "refunds")
     assert "refunds" in model.unavailable_reason("metric", "refund_total")
     assert model.is_available("metric", "revenue")
@@ -136,3 +132,30 @@ def test_sample_model_loads_against_sample_db(tmp_path):
     assert any(t.derived for t in model.tables.values())
     assert any(m.kind == "ratio" for m in model.metrics.values())
     assert any(m.aliases for m in model.metrics.values())
+
+
+def test_infers_date_type_from_declared_column_type(tmp_path):
+    import sqlite3
+
+    db = sqlite3.connect(tmp_path / "d.db")
+    db.executescript("CREATE TABLE events (id INTEGER PRIMARY KEY, happened_on DATE, kind TEXT);")
+    (tmp_path / "m.yaml").write_text(
+        "tables:\n  events:\n    primary_key: id\n"
+        "dimensions:\n  happened_on: { sql: events.happened_on, table: events }\n  kind: { sql: events.kind, table: events }\n"
+        "metrics:\n  event_count: { table: events, sql: COUNT(events.id) }\n"
+    )
+    model = check_schema(load_model(tmp_path / "m.yaml"), db)
+    assert model.dimensions["happened_on"].type == "date"
+    assert model.dimensions["kind"].type == "string"
+
+
+def test_item_needing_an_unreachable_table_is_unavailable(tmp_path, fixture_db):
+    # a dimension on customers that also reads orders: customers → orders is one-to-many
+    model = variant(tmp_path, 'sql: "customers.region"', 'sql: "customers.region || orders.status"')
+    model = check_schema(model, fixture_db)
+    assert "one-to-many" in model.unavailable_reason("dimension", "region")
+
+
+def test_multi_table_dimension_is_not_sampled(tmp_path, fixture_db):
+    model = variant(tmp_path, 'sql: "orders.status"', 'sql: "orders.status || customers.region"')
+    assert check_schema(model, fixture_db).dimensions["status"].values is None

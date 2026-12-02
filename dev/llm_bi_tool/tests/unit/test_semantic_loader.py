@@ -109,7 +109,9 @@ def test_empty_directory_is_an_error(tmp_path):
 def test_hash_ignores_formatting_and_key_order(tmp_path, model):
     import yaml
 
-    data = yaml.safe_load(MODEL.read_text())
+    from llm_bi.semantic.loader import parse_yaml
+
+    data = parse_yaml(MODEL.read_text())
     reordered = {k: data[k] for k in reversed(list(data))}
     (tmp_path / "m.yaml").write_text("# a comment\n" + yaml.safe_dump(reordered, sort_keys=False, indent=4))
     assert load_model(tmp_path / "m.yaml").hash == model.hash
@@ -174,3 +176,37 @@ def test_error_message_names_the_file_and_item():
         load_model(BAD / "unknown_table.yaml")
     text = str(e.value)
     assert "unknown_table.yaml" in text and "refunds" in text
+
+
+T = 'tables:\n  orders:\n    primary_key: id\n    joins:\n      customers: { on: "orders.customer_id = customers.id", type: many_to_one }\n  customers:\n    primary_key: id\n'
+M = 'metrics:\n  revenue:\n    table: orders\n    sql: "SUM(orders.amount)"\n'
+
+
+@pytest.mark.parametrize(
+    "files, code",
+    [
+        ({"m.yaml": "- just\n- a list\n"}, "invalid_model"),
+        ({"a.yaml": "version: 1\n" + T, "b.yaml": "version: 2\n" + M}, "invalid_model"),
+        ({"m.yaml": T + M + "measures: {}\n"}, "invalid_model"),
+        ({"m.yaml": T + "metrics: [revenue]\n"}, "invalid_model"),
+        ({"m.yaml": T + M + "derived_tables:\n  orders:\n    primary_key: id\n    sql: SELECT 1 AS id\n"}, "duplicate_name"),
+        ({"m.yaml": T.replace("orders.customer_id = customers.id", "orders.customer_id = shops.id") + M}, "unknown_table_ref"),
+        ({"m.yaml": T + M + "dimensions:\n  shop:\n    sql: shops.name\n    table: shops\n"}, "unknown_table"),
+        ({"m.yaml": T + "metrics:\n  revenue:\n    table: orders\n"}, "invalid_model"),
+        ({"m.yaml": T + M + "  aov:\n    type: ratio\n    numerator: revenue\n    denominator: margin\n  margin:\n    type: ratio\n    numerator: revenue\n    denominator: revenue\n"}, "unknown_metric_ref"),
+    ],
+    ids=["top-level-list", "version-mismatch", "unknown-section", "section-not-mapping", "table-and-derived",
+         "join-third-table", "dimension-unknown-table", "simple-metric-without-sql", "ratio-of-ratio"],
+)
+def test_smaller_model_errors(tmp_path, files, code):
+    for name, text in files.items():
+        (tmp_path / name).write_text(text)
+    with pytest.raises(SemanticModelError) as e:
+        load_model(tmp_path)
+    assert code in e.value.codes
+
+
+def test_empty_file_is_an_empty_section(tmp_path):
+    (tmp_path / "a.yaml").write_text("version: 1\n" + T + M)
+    (tmp_path / "b.yaml").write_text("")
+    assert set(load_model(tmp_path).metrics) == {"revenue"}
