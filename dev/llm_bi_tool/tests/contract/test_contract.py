@@ -156,12 +156,17 @@ def test_example_matches_contract(path):
 
     assert request["method"] == endpoint["method"]
     assert _path_regex(endpoint["path"]).match(request["path"]), request["path"]
-    assert path.stem.startswith("ok_" if example["status"] < 400 else "err_") or (
-        endpoint["id"] == "post_chat"
-    ), "name success examples ok_*, errors err_*"
+    prefix = "ok" if example["status"] < 400 else "err"
+    assert re.match(rf"^{prefix}(_|$)", path.stem) or (
+        endpoint["id"] == "post_chat" and prefix == "ok"
+    ), "name success examples ok / ok_*, errors err_*"
 
     if endpoint.get("request_schema"):
-        _validator(endpoint["request_schema"]).validate(request["body"])
+        validator = _validator(endpoint["request_schema"])
+        if example.get("body_valid", True):
+            validator.validate(request["body"])
+        else:  # a deliberately malformed request, answered with a 4xx
+            assert example["status"] >= 400 and not validator.is_valid(request["body"])
     else:
         assert "body" not in request
 

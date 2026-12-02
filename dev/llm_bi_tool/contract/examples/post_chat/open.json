@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "text": "open sales overview"
+    }
+  },
+  "status": 200,
+  "response": {
+    "intent": "open",
+    "message": "Opening 'Sales Overview'.",
+    "open_report_id": 1
+  }
+}

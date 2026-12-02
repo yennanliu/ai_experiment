@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/query_spec.json",
+  "title": "Query spec",
+  "description": "What the LLM (or the UI) asks for. Names only; formulas live in the semantic layer. Shape errors → invalid_shape; meaning errors → the validate-stage codes.",
+  "type": "object",
+  "properties": {
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/identifier"
+      },
+      "minItems": 1
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/identifier"
+      }
+    },
+    "time": {
+      "type": "object",
+      "properties": {
+        "grain": {
+          "anyOf": [
+            {
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "quarter",
+                "year"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "range": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Relative keyword, e.g. last_3_months, this_quarter, all_time (tech design §3.6)."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "$ref": "common.json#/$defs/date"
+                },
+                "end": {
+                  "$ref": "common.json#/$defs/date"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "end"
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "filters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "op": {
+            "enum": [
+              "=",
+              "!=",
+              "in",
+              "not_in",
+              ">",
+              ">=",
+              "<",
+              "<=",
+              "between",
+              "is_null",
+              "is_not_null"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "op"
+        ]
+      }
+    },
+    "sort": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "dir": {
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "dir"
+        ]
+      }
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "transforms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "period_over_period",
+              "pct_of_total"
+            ]
+          },
+          "metric": {
+            "$ref": "common.json#/$defs/identifier"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "metrics"
+  ]
+}

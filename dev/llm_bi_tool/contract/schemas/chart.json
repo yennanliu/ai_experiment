@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/chart.json",
+  "title": "Chart",
+  "description": "A chart inside a report document. The id is stable across versions.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.json#/$defs/chart_id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "query_spec": {
+      "$ref": "query_spec.json"
+    },
+    "viz_spec": {
+      "$ref": "viz_spec.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "query_spec",
+    "viz_spec"
+  ]
+}

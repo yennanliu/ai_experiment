@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/chat_response.json",
+  "title": "Chat response",
+  "description": "preview: the full proposed report document; nothing is saved until the client saves it (POST /api/reports if target_report_id is null, else PUT with base_version). answer: for ask_metric. clarification: for clarify. suggestions: for unsupported. confirm: for deletes; the client asks the user, then calls DELETE or saves a version without the chart.",
+  "type": "object",
+  "properties": {
+    "intent": {
+      "enum": [
+        "create_chart",
+        "update_chart",
+        "delete_chart",
+        "create_report",
+        "update_report",
+        "delete_report",
+        "list",
+        "open",
+        "ask_metric",
+        "clarify",
+        "unsupported"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "target_report_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "doc": {
+          "$ref": "report_doc.json"
+        },
+        "changed_chart_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.json#/$defs/chart_id"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "chart_id": {
+                "$ref": "common.json#/$defs/chart_id"
+              },
+              "result": {
+                "$ref": "query_result.json"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "chart_id",
+              "result"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target_report_id",
+        "base_version",
+        "doc",
+        "changed_chart_ids",
+        "changes",
+        "results"
+      ]
+    },
+    "answer": {
+      "$ref": "query_result.json"
+    },
+    "clarification": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "options"
+      ]
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confirm": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "delete_report",
+            "delete_chart"
+          ]
+        },
+        "report_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chart_id": {
+          "anyOf": [
+            {
+              "$ref": "common.json#/$defs/chart_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "report_id",
+        "chart_id",
+        "name"
+      ]
+    },
+    "open_report_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "report_summary.json"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "intent",
+    "message"
+  ]
+}

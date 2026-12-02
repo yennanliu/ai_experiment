@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/report.json",
+  "title": "Report at one version",
+  "description": "Returned by GET/PUT report, GET version, restore, undelete. version is the one shown; current_version the latest.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "current_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "doc": {
+      "$ref": "report_doc.json"
+    },
+    "model_changed": {
+      "type": "boolean",
+      "description": "Metric definitions changed since this version was saved."
+    },
+    "created_at": {
+      "$ref": "common.json#/$defs/datetime"
+    },
+    "updated_at": {
+      "$ref": "common.json#/$defs/datetime"
+    },
+    "deleted_at": {
+      "anyOf": [
+        {
+          "$ref": "common.json#/$defs/datetime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "current_version",
+    "doc",
+    "model_changed",
+    "created_at",
+    "updated_at",
+    "deleted_at"
+  ]
+}

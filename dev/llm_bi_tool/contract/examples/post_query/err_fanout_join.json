@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/query",
+    "body": {
+      "spec": {
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "product_tag"
+        ]
+      }
+    }
+  },
+  "status": 400,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "validate",
+        "code": "fanout_join",
+        "message": "Revenue can't be split by product tag: an order can have many tags, so revenue would be counted more than once.",
+        "suggestions": [],
+        "path": "dimensions[0]"
+      }
+    ]
+  }
+}

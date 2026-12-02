@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/reports_list.json",
+  "title": "Report list",
+  "type": "object",
+  "properties": {
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "report_summary.json"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "reports"
+  ]
+}

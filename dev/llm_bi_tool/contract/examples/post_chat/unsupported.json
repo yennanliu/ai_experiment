@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chat",
+    "body": {
+      "text": "NPS by region"
+    }
+  },
+  "status": 200,
+  "response": {
+    "intent": "unsupported",
+    "message": "I don't have an NPS metric yet. These are the closest metrics I have:",
+    "suggestions": [
+      "order_count",
+      "revenue"
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/metrics"
+  },
+  "status": 200,
+  "response": {
+    "model_version": 3,
+    "model_hash": "9f2c51d0a7e4b3c8",
+    "metrics": [
+      {
+        "name": "revenue",
+        "description": "Sum of paid order amounts, in TWD",
+        "sql": "SUM(orders.amount) WHERE orders.status = 'paid'",
+        "table": "orders",
+        "type": "simple",
+        "format": "currency",
+        "aliases": [
+          "sales"
+        ],
+        "available": true,
+        "unavailable_reason": null
+      },
+      {
+        "name": "order_count",
+        "description": "Number of paid orders",
+        "sql": "COUNT(DISTINCT orders.id) WHERE orders.status = 'paid'",
+        "table": "orders",
+        "type": "simple",
+        "format": "integer",
+        "aliases": [],
+        "available": true,
+        "unavailable_reason": null
+      },
+      {
+        "name": "aov",
+        "description": "Average order value = revenue / order_count",
+        "sql": "revenue / order_count",
+        "table": "orders",
+        "type": "ratio",
+        "format": "currency",
+        "aliases": [],
+        "available": true,
+        "unavailable_reason": null
+      },
+      {
+        "name": "discount_total",
+        "description": "Sum of discounts on paid orders",
+        "sql": "SUM(orders.discount) WHERE orders.status = 'paid'",
+        "table": "orders",
+        "type": "simple",
+        "format": "currency",
+        "aliases": [],
+        "available": false,
+        "unavailable_reason": "column orders.discount not found in data source"
+      }
+    ],
+    "dimensions": [
+      {
+        "name": "region",
+        "description": "Customer region",
+        "sql": "customers.region",
+        "table": "customers",
+        "type": "string",
+        "values": [
+          "East",
+          "North",
+          "South",
+          "West"
+        ],
+        "available": true,
+        "unavailable_reason": null
+      },
+      {
+        "name": "status",
+        "description": "Order status",
+        "sql": "orders.status",
+        "table": "orders",
+        "type": "string",
+        "values": [
+          "cancelled",
+          "paid",
+          "refunded"
+        ],
+        "available": true,
+        "unavailable_reason": null
+      },
+      {
+        "name": "price_band",
+        "description": "Order size band",
+        "sql": "CASE WHEN orders.amount < 500 THEN 'small' WHEN orders.amount < 2000 THEN 'medium' ELSE 'large' END",
+        "table": "orders",
+        "type": "string",
+        "values": null,
+        "available": true,
+        "unavailable_reason": null
+      }
+    ]
+  }
+}

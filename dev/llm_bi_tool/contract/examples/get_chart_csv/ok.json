@@ -1,0 +1,8 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/charts/c_7f3a/csv"
+  },
+  "status": 200,
+  "response": "Month,Region,Revenue\n2026-09-01,North,182300\n2026-09-01,South,141950\n2026-09-01,East,97400\n2026-10-01,North,190120\n2026-10-01,South,150300\n2026-10-01,East,101250\n2026-10-01,(unknown),3100\n2026-11-01,North,201480\n2026-11-01,South,148720\n2026-11-01,East,110900\n"
+}

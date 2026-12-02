@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/versions"
+  },
+  "status": 200,
+  "response": {
+    "report_id": 1,
+    "current_version": 3,
+    "versions": [
+      {
+        "version": 3,
+        "parent_version": 2,
+        "source": "nl",
+        "prompt": "make the revenue chart a line chart",
+        "change_summary": "Chart 'Revenue by region': bar → line",
+        "created_at": "2026-12-01T17:40:02+08:00",
+        "model_changed": false
+      },
+      {
+        "version": 2,
+        "parent_version": 1,
+        "source": "ui",
+        "prompt": null,
+        "change_summary": "Added chart 'Average order value'",
+        "created_at": "2026-11-28T09:15:30+08:00",
+        "model_changed": false
+      },
+      {
+        "version": 1,
+        "parent_version": null,
+        "source": "ui",
+        "prompt": null,
+        "change_summary": "Created report",
+        "created_at": "2026-11-28T09:12:00+08:00",
+        "model_changed": true
+      }
+    ]
+  }
+}

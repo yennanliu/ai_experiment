@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/delete_response.json",
+  "title": "Delete response",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "deleted_at": {
+      "$ref": "common.json#/$defs/datetime"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "deleted_at"
+  ]
+}

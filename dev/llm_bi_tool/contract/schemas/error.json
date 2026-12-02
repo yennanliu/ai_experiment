@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/error.json",
+  "title": "Error response",
+  "description": "All errors found, not just the first. Codes are listed in error_codes.json.",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "rejected",
+        "error"
+      ],
+      "description": "rejected = the request can't be done as asked (4xx); error = something failed (5xx)."
+    },
+    "errors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "enum": [
+              "request",
+              "validate",
+              "compile",
+              "guard",
+              "execute",
+              "llm",
+              "store"
+            ]
+          },
+          "code": {
+            "$ref": "common.json#/$defs/identifier"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "code",
+          "message",
+          "suggestions"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "errors"
+  ]
+}

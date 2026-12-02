@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/common.json",
+  "title": "Shared definitions",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "A semantic-layer name: metric, dimension, column or code."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "chart_id": {
+      "type": "string",
+      "pattern": "^c_[a-z0-9]{4,}$"
+    },
+    "warning": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "common.json#/$defs/identifier"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ]
+    },
+    "cell": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ]
+    }
+  }
+}

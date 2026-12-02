@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/report_summary.json",
+  "title": "Report summary",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chart_count": {
+      "type": "integer"
+    },
+    "updated_at": {
+      "$ref": "common.json#/$defs/datetime"
+    },
+    "deleted_at": {
+      "anyOf": [
+        {
+          "$ref": "common.json#/$defs/datetime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "current_version",
+    "chart_count",
+    "updated_at",
+    "deleted_at"
+  ]
+}

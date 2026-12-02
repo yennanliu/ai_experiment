@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/reports",
+    "body": {
+      "name": "Profit",
+      "charts": [
+        {
+          "id": "c_aa01",
+          "title": "Profit",
+          "query_spec": {
+            "metrics": [
+              "profit"
+            ]
+          },
+          "viz_spec": {
+            "type": "kpi"
+          }
+        }
+      ]
+    }
+  },
+  "status": 400,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "validate",
+        "code": "unknown_metric",
+        "message": "There is no metric called 'profit'.",
+        "suggestions": [
+          "revenue",
+          "aov"
+        ],
+        "path": "charts[0].query_spec.metrics[0]"
+      }
+    ]
+  }
+}

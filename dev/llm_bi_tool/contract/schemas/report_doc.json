@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-bi.local/schemas/report_doc.json",
+  "title": "Report document",
+  "description": "The whole report. One version = one immutable copy of this document.",
+  "type": "object",
+  "properties": {
+    "spec_format": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string"
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "$ref": "chart.json"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "spec_format",
+    "name",
+    "charts"
+  ]
+}

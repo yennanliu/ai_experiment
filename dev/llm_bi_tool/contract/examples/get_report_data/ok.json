@@ -1,0 +1,220 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reports/1/data"
+  },
+  "status": 200,
+  "response": {
+    "report_id": 1,
+    "version": 3,
+    "charts": [
+      {
+        "chart_id": "c_7f3a",
+        "result": {
+          "columns": [
+            {
+              "name": "month",
+              "label": "Month",
+              "role": "time",
+              "type": "date",
+              "format": null
+            },
+            {
+              "name": "region",
+              "label": "Region",
+              "role": "dimension",
+              "type": "string",
+              "format": null
+            },
+            {
+              "name": "revenue",
+              "label": "Revenue",
+              "role": "metric",
+              "type": "number",
+              "format": "currency"
+            }
+          ],
+          "rows": [
+            [
+              "2026-09-01",
+              "North",
+              182300
+            ],
+            [
+              "2026-09-01",
+              "South",
+              141950
+            ],
+            [
+              "2026-09-01",
+              "East",
+              97400
+            ],
+            [
+              "2026-10-01",
+              "North",
+              190120
+            ],
+            [
+              "2026-10-01",
+              "South",
+              150300
+            ],
+            [
+              "2026-10-01",
+              "East",
+              101250
+            ],
+            [
+              "2026-10-01",
+              "(unknown)",
+              3100
+            ],
+            [
+              "2026-11-01",
+              "North",
+              201480
+            ],
+            [
+              "2026-11-01",
+              "South",
+              148720
+            ],
+            [
+              "2026-11-01",
+              "East",
+              110900
+            ]
+          ],
+          "spec": {
+            "metrics": [
+              "revenue"
+            ],
+            "dimensions": [
+              "region"
+            ],
+            "time": {
+              "grain": "month",
+              "range": {
+                "start": "2026-09-01",
+                "end": "2026-12-01"
+              }
+            },
+            "filters": [],
+            "sort": [
+              {
+                "field": "month",
+                "dir": "asc"
+              }
+            ],
+            "limit": 1000,
+            "transforms": []
+          },
+          "interpretation": "Revenue (paid orders only) by month and region, 2026-09-01 to 2026-11-30",
+          "sql": "SELECT STRFTIME('%Y-%m-01', orders.created_at) AS month, COALESCE(customers.region, '(unknown)') AS region, SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue FROM orders LEFT JOIN customers ON orders.customer_id = customers.id WHERE orders.created_at >= :start AND orders.created_at < :end GROUP BY 1, 2 ORDER BY 1 LIMIT 1000",
+          "params": {
+            "start": "2026-09-01",
+            "end": "2026-12-01"
+          },
+          "resolved_time": {
+            "start": "2026-09-01",
+            "end": "2026-12-01",
+            "grain": "month"
+          },
+          "metrics_used": [
+            {
+              "name": "revenue",
+              "description": "Sum of paid order amounts, in TWD",
+              "sql": "SUM(orders.amount) WHERE orders.status = 'paid'"
+            }
+          ],
+          "warnings": [],
+          "row_count": 10,
+          "truncated": false,
+          "as_of": "2026-12-02T10:00:00+08:00",
+          "duration_ms": 12
+        }
+      },
+      {
+        "chart_id": "c_91b0",
+        "result": {
+          "columns": [
+            {
+              "name": "month",
+              "label": "Month",
+              "role": "time",
+              "type": "date",
+              "format": null
+            },
+            {
+              "name": "aov",
+              "label": "AOV",
+              "role": "metric",
+              "type": "number",
+              "format": "currency"
+            },
+            {
+              "name": "aov_pop_change",
+              "label": "AOV vs previous month",
+              "role": "transform",
+              "type": "number",
+              "format": "percent"
+            }
+          ],
+          "rows": [
+            [
+              "2026-11-01",
+              1284.6,
+              0.042
+            ]
+          ],
+          "spec": {
+            "metrics": [
+              "aov"
+            ],
+            "dimensions": [],
+            "time": {
+              "grain": "month",
+              "range": {
+                "start": "2026-11-01",
+                "end": "2026-12-01"
+              }
+            },
+            "filters": [],
+            "sort": [],
+            "limit": 1000,
+            "transforms": [
+              {
+                "type": "period_over_period",
+                "metric": "aov"
+              }
+            ]
+          },
+          "interpretation": "AOV (revenue / order count, paid orders) for 2026-11, compared with the previous month",
+          "sql": "WITH base AS (SELECT ...) SELECT month, aov, aov * 1.0 / NULLIF(LAG(aov) OVER (ORDER BY month), 0) - 1 AS aov_pop_change FROM base",
+          "params": {
+            "start": "2026-10-01",
+            "end": "2026-12-01"
+          },
+          "resolved_time": {
+            "start": "2026-11-01",
+            "end": "2026-12-01",
+            "grain": "month"
+          },
+          "metrics_used": [
+            {
+              "name": "aov",
+              "description": "Average order value = revenue / order_count",
+              "sql": "revenue / order_count"
+            }
+          ],
+          "warnings": [],
+          "row_count": 1,
+          "truncated": false,
+          "as_of": "2026-12-02T10:00:00+08:00",
+          "duration_ms": 12
+        }
+      }
+    ]
+  }
+}

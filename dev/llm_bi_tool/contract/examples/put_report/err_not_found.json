@@ -1,0 +1,54 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/reports/99",
+    "body": {
+      "base_version": 1,
+      "doc": {
+        "spec_format": 1,
+        "name": "Sales Overview",
+        "description": "Monthly sales health",
+        "charts": [
+          {
+            "id": "c_7f3a",
+            "title": "Revenue by region",
+            "query_spec": {
+              "metrics": [
+                "revenue"
+              ],
+              "dimensions": [
+                "region"
+              ],
+              "time": {
+                "grain": "month",
+                "range": "last_3_months"
+              }
+            },
+            "viz_spec": {
+              "type": "bar",
+              "x": "month",
+              "y": [
+                "revenue"
+              ],
+              "series": "region"
+            }
+          }
+        ]
+      },
+      "source": "ui"
+    }
+  },
+  "status": 404,
+  "response": {
+    "status": "rejected",
+    "errors": [
+      {
+        "stage": "store",
+        "code": "report_not_found",
+        "message": "Report 99 not found.",
+        "suggestions": [],
+        "path": null
+      }
+    ]
+  }
+}
