@@ -57,3 +57,29 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
 .kpi__label { color: var(--muted); font-size: .85rem; }
 .kpi__value { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kpi__change--up { color: #2a9d6f; } .kpi__change--down { color: var(--danger); } .kpi__change--flat { color: var(--muted); }
+.btn { border: 1px solid var(--border); background: var(--panel); border-radius: 6px; padding: 5px 12px; color: var(--text); }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn--primary:hover { color: #fff; filter: brightness(1.08); }
+.btn--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn--danger:hover { color: #fff; filter: brightness(1.08); }
+.btn--small { padding: 2px 8px; font-size: .8rem; }
+.btn--link { border: 0; background: none; color: var(--accent); padding: 4px 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.welcome { max-width: 560px; margin: 15vh auto; text-align: center; }
+.report__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.report__name { margin: 0; font-size: 1.5rem; }
+.report__meta { margin: 4px 0 0; font-size: .85rem; }
+.report__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.note { background: #eef4fe; border: 1px solid #c9dbfa; color: #234a8f; border-radius: var(--radius); padding: 8px 12px; }
+.loading { color: var(--muted); padding: 24px; text-align: center; }
+.details-wrap { margin-top: 6px; border-top: 1px dashed var(--border); padding-top: 4px; }
+.details { font-size: .88rem; padding: 6px 0; }
+.details__interp { font-style: italic; margin: 4px 0 8px; }
+.details__facts { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; margin: 0; }
+.details__facts dt { color: var(--muted); }
+.details__facts dd { margin: 0; }
+.details__metrics { margin: 0; padding-left: 16px; }
+.details__sql-head { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); }
+pre.sql, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre.sql { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; overflow: auto; font-size: .82rem; margin: 4px 0 0; }

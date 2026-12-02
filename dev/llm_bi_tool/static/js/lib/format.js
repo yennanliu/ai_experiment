@@ -59,3 +59,13 @@ export function formatValue(v, col = {}, { compact = false } = {}) {
       return compact ? formatCompact(v) : `${sign}${group(abs, Number.isInteger(abs) ? 0 : 2)}`;
   }
 }
+
+export function filterText(f) {
+  const vals = f.values ?? [];
+  switch (f.op) {
+    case 'is null': return `${f.field} is empty`;
+    case 'between': return `${f.field} between ${vals[0]} and ${vals[1]}`;
+    case 'in': case 'not in': return `${f.field} ${f.op} (${vals.join(', ')})`;
+    default: return `${f.field} ${f.op} ${vals[0]}`;
+  }
+}
