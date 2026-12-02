@@ -12,7 +12,9 @@ uv run uvicorn --factory llm_bi.main:app_factory --reload
 uv run pytest                                   # all offline tests
 ```
 
-Configuration: copy `.env.example` to `.env`. CI: `.github/workflows/llm-bi-tool-backend.yml`.
+Configuration: copy `.env.example` to `.env` (the app reads environment variables; `uv run --env-file .env ...` loads the file).
+
+Demo: `uv run --env-file .env python scripts/demo_reports.py --project /tmp/llm-bi-demo --serve` builds 10 reports through the real chat API in a fresh project folder (its own data.db and app.db), writes `results.md` there, and keeps the server running. CI: `.github/workflows/llm-bi-tool-backend.yml`.
 
 ## Backend
 

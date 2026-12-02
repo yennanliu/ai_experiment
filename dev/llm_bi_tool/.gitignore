@@ -5,6 +5,8 @@ __pycache__/
 .coverage
 htmlcov/
 *.db
+*.db-shm
+*.db-wal
 !tests/fixtures/*.sql
 .env
 node_modules/
