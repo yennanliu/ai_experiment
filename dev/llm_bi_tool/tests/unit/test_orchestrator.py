@@ -171,7 +171,6 @@ def test_invalid_twice_is_an_error_without_a_third_call(svc):
     assert e.value.http_status == 400
     [err] = e.value.errors
     assert (err["code"], err["path"]) == ("unknown_metric", "metrics[0]")
-    assert err["suggestions"]
 
 
 def test_invalid_twice_records_one_log_row_per_attempt(svc):

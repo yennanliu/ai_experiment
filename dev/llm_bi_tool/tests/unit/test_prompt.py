@@ -33,7 +33,7 @@ def test_no_data_rows_reach_the_llm(svc):
     msgs = build_messages("revenue by region", report=report, chart=report["doc"]["charts"][0],
                           history=[{"role": "user", "text": "hi"}, {"role": "assistant", "text": "hello"}])
     text = system + json.dumps(msgs)
-    for row_value in ("Alice", "Bob", "Widget", "1999.99", "2500", "Wes"):   # customers, products, amounts
+    for row_value in ("Alice", "Bob", "Carol", "Widget", "Gizmo", "1999.99", "2500"):   # customers, products, amounts
         assert row_value not in text
 
 

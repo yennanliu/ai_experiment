@@ -61,5 +61,9 @@ jobs:
           fi
       - name: Store coverage gate (store/ >= 90%)
         run: uv run coverage report --include='src/llm_bi/store/*' --fail-under=90
+      - name: API and NL coverage gates (api/, nl/ >= 90%)
+        run: |
+          uv run coverage report --include='src/llm_bi/api/*' --fail-under=90
+          uv run coverage report --include='src/llm_bi/nl/*' --fail-under=90
       - name: Sample DB seeds
         run: uv run python scripts/seed_sample_db.py --out /tmp/sample.db

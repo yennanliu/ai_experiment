@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from llm_bi.nl.llm_client import LLMError
 from llm_bi.query_service import QueryFailed
 from llm_bi.store.reports import StoreError
 
@@ -58,6 +59,10 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(QueryFailed)
     async def query(_: Request, exc: QueryFailed):
         return _json(exc.http_status, exc.errors)
+
+    @app.exception_handler(LLMError)
+    async def llm(_: Request, exc: LLMError):
+        return JSONResponse(exc.to_dict(), status_code=exc.http_status)
 
     @app.exception_handler(ApiError)
     async def api(_: Request, exc: ApiError):
