@@ -1,0 +1,1 @@
+SELECT SUM(CASE WHEN orders.status = 'paid' THEN order_items.quantity END) AS items_sold FROM order_items LEFT JOIN orders ON order_items.order_id = orders.id LEFT JOIN products ON order_items.product_id = products.id WHERE products.category = :p0 LIMIT 1000

@@ -140,3 +140,11 @@ def test_result_columns_match_metadata(fixture_model, fixture_db):
 def test_compile_is_deterministic(fixture_model):
     spec = CASES["two_dimensions"]
     assert compiled(fixture_model, spec).sql == compiled(fixture_model, spec).sql
+
+
+def test_count_star_with_filter_counts_matching_rows(fixture_db):
+    from llm_bi.sql.compiler import _with_filters
+
+    expr = _with_filters("COUNT(*)", ["orders.status = 'paid'"]).sql(dialect="sqlite")
+    assert expr == "COUNT(CASE WHEN orders.status = 'paid' THEN 1 END)"
+    assert fixture_db.execute(f"SELECT {expr} FROM orders").fetchone()[0] == 17
