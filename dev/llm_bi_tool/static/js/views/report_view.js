@@ -25,7 +25,8 @@ export function renderChartsInto(el, doc, data, { menuFor = () => [], extraFor =
   }), doc.charts.length === 0 && h('p', { class: 'empty-result' }, 'This report has no charts yet. Ask in the chat to add one.'));
 }
 
-export function createReportView(el, { api, store, toolbar = () => null, menuFor, extraFor }) {
+export function createReportView(el, { api, store, toolbar = () => null, menuFor, extraFor,
+  afterHeader = () => {} }) {
   let token = 0;
   let report = null;
   let data = null;
@@ -42,7 +43,43 @@ export function createReportView(el, { api, store, toolbar = () => null, menuFor
           h('button', { type: 'button', class: 'btn', onclick: () => refresh() }, 'Refresh'))),
       report.model_changed && h('p', { class: 'note', role: 'note' },
         'Metric definitions changed since this version was saved. Numbers use the current definitions.'),
+      h('div', { class: 'report__panel' }),
       h('div', { class: 'report__charts' }));
+    afterHeader(report, el.querySelector('.report__panel'));
+  }
+
+  function rerenderHeader() {
+    if (!report) return;
+    renderHeader();
+    if (data) drawCharts(); else renderLoading();
+  }
+
+  // Read-only render of an older version, with that version's data (GET …/data?version=N).
+  async function showReadOnly(version) {
+    const mine = ++token;
+    const doc = version.doc;
+    setChildren(el,
+      h('div', { class: 'report__head' },
+        h('div', {},
+          h('h1', { class: 'report__name' }, doc.name),
+          h('p', { class: 'muted report__meta' }, `Version ${version.version} of ${version.current_version}`))),
+      h('div', { class: 'readonly-banner', role: 'status' },
+        h('span', {}, `Viewing version ${version.version} (read-only)`),
+        h('button', { type: 'button', class: 'btn btn--small', onclick: () => { rerenderHeader(); } },
+          'Back to current')),
+      version.model_changed && h('p', { class: 'note', role: 'note' },
+        'Metric definitions changed since this version was saved. Numbers use the current definitions.'),
+      h('div', { class: 'report__charts' }));
+    renderLoading();
+    try {
+      const d = await api.reportData(version.id, { version: version.version });
+      if (mine !== token) return;
+      renderChartsInto(chartsEl(), doc, d);
+    } catch (e) {
+      if (mine !== token) return;
+      setChildren(chartsEl(), h('p', { class: 'chart-error' }, describeError(e).messages.join(' ')));
+      showError(e);
+    }
   }
 
   const renderLoading = () => setChildren(chartsEl(), h('p', { class: 'loading', role: 'status' }, 'Loading charts…'));
@@ -93,7 +130,7 @@ export function createReportView(el, { api, store, toolbar = () => null, menuFor
   }
 
   return {
-    open, refresh, show, redraw: drawCharts,
+    open, refresh, show, redraw: drawCharts, rerenderHeader, showReadOnly,
     get report() { return report; },
     get data() { return data; },
     close() { token++; report = null; data = null; store.set('currentReport', null); renderWelcome(el); },
