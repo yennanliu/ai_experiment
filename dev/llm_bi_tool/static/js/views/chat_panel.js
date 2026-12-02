@@ -217,5 +217,5 @@ export function createChatPanel(el, { api, store, getView, editor, onDeleted = (
   }
 
   draw();
-  return { send, askAbout, get state() { return state; }, input };
+  return { send, askAbout, prefill: fill, get state() { return state; }, input };
 }
