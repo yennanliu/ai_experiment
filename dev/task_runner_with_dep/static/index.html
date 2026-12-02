@@ -22,7 +22,13 @@
 <button id="save">Save</button>
 
 <h2>Run</h2>
-<input id="start" value="A" size="6">
+<select id="mode">
+  <option value="all">Run all (from start)</option>
+  <option value="shortest">Shortest path (start → end)</option>
+  <option value="count">Count paths (start → end)</option>
+</select>
+start <input id="start" value="A" size="6">
+<span id="endBox" hidden>end <input id="end" value="D" size="6"></span>
 <button id="run">Run</button>
 <div id="result"></div>
 
@@ -55,12 +61,27 @@ $("save").onclick = async () => {
   load();
 };
 
+$("mode").onchange = () => { $("endBox").hidden = $("mode").value === "all"; };
+
 $("run").onclick = async () => {
-  const r = await fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: $("start").value.trim() }) });
+  const mode = $("mode").value, start = $("start").value.trim(), end = $("end").value.trim();
+  const body = mode === "all" ? { start, mode } : { start, mode, end };
+  const r = await fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (r.status === 404) return show("Unknown node", "err");
+  if (!r.ok) return show("Bad request", "err");
   const data = await r.json();
-  if (data.ok) show("Executed: " + data.order.join(" → "), "ok");
-  else show("Cycle detected: cannot complete", "err");
+  if (mode === "all") {
+    if (data.ok) show("Executed: " + data.order.join(" → "), "ok");
+    else show("Cycle detected: cannot complete", "err");
+  } else if (mode === "shortest") {
+    if (data.ok) {
+      const steps = data.path.length - 1;
+      show(`Shortest path (${steps} step${steps === 1 ? "" : "s"}): ` + data.path.join(" → "), "ok");
+    } else show(`No path from ${start} to ${end}`, "err");
+  } else {
+    if (data.ok) show(`${data.count} path${data.count === 1 ? "" : "s"} from ${start} to ${end}`, "ok");
+    else show("Cycle detected: cannot count paths", "err");
+  }
 };
 
 load();

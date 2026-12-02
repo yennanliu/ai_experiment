@@ -26,6 +26,11 @@ Examples:
 - Start `A` on the graph above → `["A", "B", "C", "D"]`
 - `{"A": ["B"], "B": ["A"]}` → `false`
 
+## Modes (added after the POC)
+- `all` (default): the behavior above.
+- `shortest`: fewest-steps path from start to end, or `null`.
+- `count`: number of routes from start to end, or `false` on a reachable cycle.
+
 ## API
 - `GET /graph`: return the current graph.
 - `PUT /graph`: replace the graph (JSON body).

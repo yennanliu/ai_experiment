@@ -58,3 +58,49 @@ def run(graph: dict[str, list[str]], start: str) -> list[str] | bool:
 
     # 4. tasks left over are stuck in a cycle
     return order if len(order) == len(reachable) else False
+
+
+def shortest_path(graph: dict[str, list[str]], start: str, end: str) -> list[str] | None:
+    """Fewest-steps path from start to end (BFS; ties keep list order), or None.
+
+    Cycles are fine here: a shortest path never repeats a node.
+    """
+    _validate(graph, start)
+    if not isinstance(end, str):
+        raise ValueError("end must be a string")
+
+    parent: dict[str, str | None] = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == end:
+            path = []
+            while node is not None:
+                path.append(node)
+                node = parent[node]
+            return path[::-1]
+        for nxt in graph.get(node, []):
+            if nxt not in parent:
+                parent[nxt] = node
+                queue.append(nxt)
+    return None
+
+
+def count_paths(graph: dict[str, list[str]], start: str, end: str) -> int | bool:
+    """Number of different routes from start to end, or False on a reachable cycle.
+
+    Walks the run order from run(): each node passes its route count on to the
+    nodes after it. Duplicate edges count once.
+    """
+    if not isinstance(end, str):
+        raise ValueError("end must be a string")
+    order = run(graph, start)
+    if order is False:
+        return False
+
+    ways = dict.fromkeys(order, 0)
+    ways[start] = 1
+    for node in order:
+        for nxt in dict.fromkeys(graph.get(node, [])):
+            ways[nxt] += ways[node]
+    return ways.get(end, 0)

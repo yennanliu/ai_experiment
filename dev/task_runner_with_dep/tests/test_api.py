@@ -89,3 +89,93 @@ def test_run_uses_latest_graph(client):
     client.put("/graph", json={"A": ["B"], "B": []})
     client.put("/graph", json={"A": ["C"], "C": []})
     assert client.post("/run", json={"start": "A"}).json()["order"] == ["A", "C"]
+
+
+# ---------- modes ----------
+
+def test_mode_defaults_to_all(client):
+    assert client.post("/run", json={"start": "A", "mode": "all"}).json() == \
+        client.post("/run", json={"start": "A"}).json()
+
+
+def test_mode_all_ignores_end(client):
+    r = client.post("/run", json={"start": "A", "mode": "all", "end": "C"})
+    assert r.json() == {"ok": True, "order": ["A", "B", "C", "D"]}
+
+
+def test_mode_shortest(client):
+    r = client.post("/run", json={"start": "A", "mode": "shortest", "end": "D"})
+    assert r.json() == {"ok": True, "path": ["A", "B", "D"]}
+
+
+def test_mode_shortest_no_path(client):
+    r = client.post("/run", json={"start": "D", "mode": "shortest", "end": "A"})
+    assert r.json() == {"ok": False, "path": None}
+
+
+def test_mode_shortest_through_cycle(client):
+    client.put("/graph", json={"A": ["B"], "B": ["A", "C"], "C": []})
+    r = client.post("/run", json={"start": "A", "mode": "shortest", "end": "C"})
+    assert r.json() == {"ok": True, "path": ["A", "B", "C"]}
+
+
+def test_mode_count(client):
+    r = client.post("/run", json={"start": "A", "mode": "count", "end": "D"})
+    assert r.json() == {"ok": True, "count": 2}
+
+
+def test_mode_count_zero(client):
+    r = client.post("/run", json={"start": "D", "mode": "count", "end": "A"})
+    assert r.json() == {"ok": True, "count": 0}
+
+
+def test_mode_count_cycle(client):
+    client.put("/graph", json={"A": ["B"], "B": ["A", "C"], "C": []})
+    r = client.post("/run", json={"start": "A", "mode": "count", "end": "C"})
+    assert r.json() == {"ok": False, "count": None}
+
+
+def test_end_can_be_a_node_only_listed_as_next(client):
+    client.put("/graph", json={"A": ["B"]})
+    r = client.post("/run", json={"start": "A", "mode": "shortest", "end": "B"})
+    assert r.json() == {"ok": True, "path": ["A", "B"]}
+
+
+@pytest.mark.parametrize("mode", ["shortest", "count"])
+def test_unknown_end_is_404(client, mode):
+    assert client.post("/run", json={"start": "A", "mode": mode, "end": "Z"}).status_code == 404
+
+
+@pytest.mark.parametrize("mode", ["shortest", "count"])
+def test_unknown_start_is_404(client, mode):
+    assert client.post("/run", json={"start": "Z", "mode": mode, "end": "A"}).status_code == 404
+
+
+@pytest.mark.parametrize("body", [{"start": "A", "mode": "shortest"},
+                                  {"start": "A", "mode": "count"},
+                                  {"start": "A", "mode": "count", "end": None},
+                                  {"start": "A", "mode": "fastest", "end": "D"},
+                                  {"start": "A", "mode": None},
+                                  {"start": "A", "mode": "shortest", "end": 1}])
+def test_bad_mode_request_is_422(client, body):
+    assert client.post("/run", json=body).status_code == 422
+
+
+def test_index_page_has_mode_picker(client):
+    html = client.get("/").text
+    assert 'id="mode"' in html and 'id="end"' in html
+
+
+def test_index_page_script_parses():
+    """A syntax error in the page script silently breaks the whole UI."""
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not installed")
+    html = (app_module.INDEX).read_text(encoding="utf-8")
+    script = html.split("<script>")[1].split("</script>")[0]
+    r = subprocess.run([node, "-e", "new Function(require('fs').readFileSync(0, 'utf8'))"],
+                       input=script, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

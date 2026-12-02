@@ -20,7 +20,7 @@ uv run uvicorn app:app --reload
 Open http://127.0.0.1:8000. On the page you can:
 - see the current tasks and the tasks after each one;
 - edit the graph as JSON and click **Save**;
-- enter a start task and click **Run** to see the order the tasks ran in, or "Cycle detected".
+- pick a mode, enter the start task (and end task), and click **Run**.
 
 The graph is kept in memory and resets to the default when the server restarts.
 
@@ -30,6 +30,13 @@ Each task maps to the list of tasks that run after it. `"A": ["B"]` means A runs
 {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
 ```
 Running `A` gives `A → B → C → D` (D waits for both B and C).
+
+## Modes
+| Mode | Input | Result on `{"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}` |
+|---|---|---|
+| **Run all** (`all`, default) | start | start `A` → `A → B → C → D`; `false` if a cycle is reachable |
+| **Shortest path** (`shortest`) | start, end | `A` to `D` → `A → B → D` (fewest steps; ties follow list order); no path → `null`. Works through cycles. |
+| **Count paths** (`count`) | start, end | `A` to `D` → `2`; no path → `0`; `false` if a cycle is reachable from the start |
 
 ## Example graphs
 Copy a graph into the editor, click **Save**, enter the start task, and click **Run**.
@@ -90,7 +97,11 @@ All 10 live in [`examples.json`](examples.json), and `tests/test_examples.py` ch
 |---|---|---|---|
 | `GET` | `/graph` | none | the current graph |
 | `PUT` | `/graph` | the graph JSON | the saved graph, or `422` if it is malformed |
-| `POST` | `/run` | `{"start": "A"}` | `{"ok": true, "order": [...]}`, or `{"ok": false, "order": null}` on a cycle; `404` for an unknown start task; `422` for a malformed request |
+| `POST` | `/run` | `{"start": "A"}` or `{"start": "A", "mode": "all"}` | `{"ok": true, "order": [...]}`, or `{"ok": false, "order": null}` on a cycle |
+| `POST` | `/run` | `{"start": "A", "mode": "shortest", "end": "D"}` | `{"ok": true, "path": [...]}`, or `{"ok": false, "path": null}` if there is no path |
+| `POST` | `/run` | `{"start": "A", "mode": "count", "end": "D"}` | `{"ok": true, "count": 2}`, or `{"ok": false, "count": null}` on a cycle |
+
+`/run` returns `404` for an unknown start or end task, and `422` for a malformed request (bad JSON, unknown mode, or `shortest`/`count` without `end`).
 
 Example:
 ```bash
@@ -103,13 +114,13 @@ uv run pytest            # all tests
 uv run pytest -v         # list each test
 uv run pytest tests/test_runner.py   # core logic only
 ```
-- `tests/test_runner.py`: the core logic. It covers graph shapes, multiple paths, cycles, large graphs, random graphs checked against Python's `graphlib`, and invalid input.
+- `tests/test_runner.py`: the core logic for all three modes. It covers graph shapes, multiple paths, cycles, large graphs, random graphs checked against Python's `graphlib` and against brute-force path listing, and invalid input.
 - `tests/test_api.py`: the HTTP API, including invalid JSON and `null` input.
 - `tests/test_examples.py`: the 10 example graphs above give their stated results.
 
 ## Project layout
 ```
-runner.py           core logic: run(graph, start) -> order | False
+runner.py           core logic: run, shortest_path, count_paths
 app.py              FastAPI app
 static/index.html   the web page
 examples.json       10 example graphs with expected results
