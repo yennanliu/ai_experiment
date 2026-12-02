@@ -6,7 +6,7 @@ from graphlib import CycleError, TopologicalSorter
 
 import pytest
 
-from runner import count_paths, run, shortest_path
+from runner import count_paths, list_paths, run, shortest_path
 
 
 # ---------- helpers ----------
@@ -546,3 +546,77 @@ def test_count_random_graph_cycle_rule(seed):
 def test_count_invalid_input(args):
     with pytest.raises(ValueError):
         count_paths(*args)
+
+
+# ================= list_paths(graph, start, end, limit) =================
+
+def test_list_paths_diamond():
+    assert list_paths(DIAMOND, "A", "D") == [["A", "B", "D"], ["A", "C", "D"]]
+
+
+def test_list_paths_same_node():
+    assert list_paths(DIAMOND, "A", "A") == [["A"]]
+
+
+def test_list_paths_no_path():
+    assert list_paths(DIAMOND, "D", "A") == []
+
+
+def test_list_paths_follows_list_order():
+    graph = {"A": ["C", "B"], "B": ["D"], "C": ["D"], "D": []}
+    assert list_paths(graph, "A", "D") == [["A", "C", "D"], ["A", "B", "D"]]
+
+
+def test_list_paths_short_and_long():
+    graph = {"A": ["B", "E"], "B": ["C"], "C": ["D"], "D": ["E"], "E": []}
+    assert list_paths(graph, "A", "E") == [["A", "B", "C", "D", "E"], ["A", "E"]]
+
+
+def test_list_paths_duplicate_edge_once():
+    assert list_paths({"A": ["B", "B"], "B": []}, "A", "B") == [["A", "B"]]
+
+
+def test_list_paths_cycle_is_false():
+    assert list_paths({"A": ["B"], "B": ["A", "C"], "C": []}, "A", "C") is False
+
+
+def test_list_paths_unreachable_cycle_ignored():
+    graph = {"A": ["B"], "B": [], "X": ["Y"], "Y": ["X"]}
+    assert list_paths(graph, "A", "B") == [["A", "B"]]
+
+
+def test_list_paths_limit():
+    n = 9
+    graph = {str(i): [str(j) for j in range(i + 1, n)] for i in range(n)}
+    paths = list_paths(graph, "0", "8", limit=5)
+    assert len(paths) == 5
+    for p in paths:
+        assert p[0] == "0" and p[-1] == "8"
+
+
+def test_list_paths_limit_on_huge_count_is_fast():
+    graph = {}
+    for i in range(30):
+        graph[f"n{i}"] = [f"l{i}", f"r{i}"]
+        graph[f"l{i}"] = [f"n{i+1}"]
+        graph[f"r{i}"] = [f"n{i+1}"]
+    assert len(list_paths(graph, "n0", "n30", limit=100)) == 100
+
+
+@pytest.mark.parametrize("seed", range(100))
+def test_list_paths_random_matches_brute_force_and_count(seed):
+    rng = random.Random(seed)
+    n = rng.randint(1, 10)
+    graph = {str(i): [str(j) for j in range(i + 1, n) if rng.random() < 0.4] for i in range(n)}
+    a, b = str(rng.randrange(n)), str(rng.randrange(n))
+    paths = list_paths(graph, a, b)
+    assert sorted(paths) == sorted(all_simple_paths(graph, a, b))
+    assert len(paths) == count_paths(graph, a, b)
+    assert len({tuple(p) for p in paths}) == len(paths)  # no duplicates
+
+
+@pytest.mark.parametrize("args", [(None, "A", "B"), ({"A": None}, "A", "B"),
+                                  ({"A": []}, None, "A"), ({"A": []}, "A", None)])
+def test_list_paths_invalid_input(args):
+    with pytest.raises(ValueError):
+        list_paths(*args)

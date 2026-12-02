@@ -121,18 +121,18 @@ def test_mode_shortest_through_cycle(client):
 
 def test_mode_count(client):
     r = client.post("/run", json={"start": "A", "mode": "count", "end": "D"})
-    assert r.json() == {"ok": True, "count": 2}
+    assert r.json() == {"ok": True, "count": 2, "paths": [["A", "B", "D"], ["A", "C", "D"]]}
 
 
 def test_mode_count_zero(client):
     r = client.post("/run", json={"start": "D", "mode": "count", "end": "A"})
-    assert r.json() == {"ok": True, "count": 0}
+    assert r.json() == {"ok": True, "count": 0, "paths": []}
 
 
 def test_mode_count_cycle(client):
     client.put("/graph", json={"A": ["B"], "B": ["A", "C"], "C": []})
     r = client.post("/run", json={"start": "A", "mode": "count", "end": "C"})
-    assert r.json() == {"ok": False, "count": None}
+    assert r.json() == {"ok": False, "count": None, "paths": None}
 
 
 def test_end_can_be_a_node_only_listed_as_next(client):
@@ -179,3 +179,55 @@ def test_index_page_script_parses():
     r = subprocess.run([node, "-e", "new Function(require('fs').readFileSync(0, 'utf8'))"],
                        input=script, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+# ---------- count lists paths ----------
+
+def test_count_paths_capped(client):
+    g = {}
+    for i in range(30):
+        g[f"n{i}"] = [f"l{i}", f"r{i}"]
+        g[f"l{i}"] = [f"n{i+1}"]
+        g[f"r{i}"] = [f"n{i+1}"]
+    client.put("/graph", json=g)
+    data = client.post("/run", json={"start": "n0", "mode": "count", "end": "n30"}).json()
+    assert data["count"] == 2 ** 30
+    assert len(data["paths"]) == app_module.MAX_PATHS
+
+
+# ---------- random graph ----------
+
+def test_random_graph_default(client):
+    r = client.post("/graph/random", json={})
+    assert r.status_code == 200
+    g = r.json()
+    assert len(g) == 8
+    assert client.get("/graph").json() == g  # it is saved
+    assert client.post("/run", json={"start": "A"}).json()["ok"] is True
+
+
+def test_random_graph_seeded_is_repeatable(client):
+    a = client.post("/graph/random", json={"nodes": 6, "seed": 7}).json()
+    b = client.post("/graph/random", json={"nodes": 6, "seed": 7}).json()
+    assert a == b and len(a) == 6
+
+
+def test_random_graph_with_cycle(client):
+    client.post("/graph/random", json={"nodes": 6, "seed": 1, "cycle": True})
+    assert client.post("/run", json={"start": "A"}).json() == {"ok": False, "order": None}
+
+
+def test_random_graph_no_body(client):
+    assert client.post("/graph/random").status_code == 200
+
+
+@pytest.mark.parametrize("body", [{"nodes": 0}, {"nodes": 51}, {"density": 2}, {"density": -1},
+                                  {"nodes": "x"}, {"cycle": "maybe"}])
+def test_random_graph_bad_request(client, body):
+    assert client.post("/graph/random", json=body).status_code == 422
+    assert client.get("/graph").json() == DEFAULT
+
+
+def test_index_page_has_random_button(client):
+    html = client.get("/").text
+    assert 'id="random"' in html and 'id="randomNodes"' in html and 'id="randomCycle"' in html

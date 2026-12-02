@@ -4,6 +4,8 @@ Edge meaning: graph["A"] = ["B"] means A runs first, then B.
 """
 
 from collections import deque
+from collections.abc import Iterator
+from itertools import islice
 
 
 def _validate(graph, start) -> None:
@@ -104,3 +106,28 @@ def count_paths(graph: dict[str, list[str]], start: str, end: str) -> int | bool
         for nxt in dict.fromkeys(graph.get(node, [])):
             ways[nxt] += ways[node]
     return ways.get(end, 0)
+
+
+def _iter_paths(graph: dict[str, list[str]], start: str, end: str) -> Iterator[list[str]]:
+    """Yield every route from start to end, in list order (iterative DFS).
+
+    Skips nodes already on the current route, so it always terminates.
+    """
+    stack = [[start]]
+    while stack:
+        path = stack.pop()
+        if path[-1] == end:
+            yield path
+            continue
+        nexts = [n for n in dict.fromkeys(graph.get(path[-1], [])) if n not in path]
+        stack.extend(path + [n] for n in reversed(nexts))
+
+
+def list_paths(graph: dict[str, list[str]], start: str, end: str,
+               limit: int | None = None) -> list[list[str]] | bool:
+    """Every route from start to end (at most `limit`), or False on a reachable cycle."""
+    if not isinstance(end, str):
+        raise ValueError("end must be a string")
+    if run(graph, start) is False:
+        return False
+    return list(islice(_iter_paths(graph, start, end), limit))

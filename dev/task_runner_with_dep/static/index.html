@@ -8,6 +8,7 @@
   textarea { width: 100%; height: 8rem; font-family: monospace; }
   ul { font-family: monospace; }
   #result { font-weight: bold; margin-top: 1rem; }
+  #paths { font-family: monospace; }
   .ok { color: #1a7f37; } .err { color: #cf222e; }
 </style>
 </head>
@@ -20,6 +21,9 @@
 <h2>Edit graph (task → tasks that run after it)</h2>
 <textarea id="editor"></textarea>
 <button id="save">Save</button>
+<p>Random graph: <input id="randomNodes" type="number" value="8" min="1" max="50" style="width:4em"> nodes
+  <label><input id="randomCycle" type="checkbox"> with cycle</label>
+  <button id="random">Generate</button></p>
 
 <h2>Run</h2>
 <select id="mode">
@@ -31,11 +35,13 @@ start <input id="start" value="A" size="6">
 <span id="endBox" hidden>end <input id="end" value="D" size="6"></span>
 <button id="run">Run</button>
 <div id="result"></div>
+<ol id="paths"></ol>
 
 <script>
 const $ = (id) => document.getElementById(id);
 
 function show(text, cls) {
+  $("paths").innerHTML = "";
   $("result").textContent = text;
   $("result").className = cls;
 }
@@ -61,6 +67,14 @@ $("save").onclick = async () => {
   load();
 };
 
+$("random").onclick = async () => {
+  const body = { nodes: Number($("randomNodes").value), cycle: $("randomCycle").checked };
+  const r = await fetch("/graph/random", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) return show("Nodes must be 1 to 50", "err");
+  show("Random graph saved", "ok");
+  load();
+};
+
 $("mode").onchange = () => { $("endBox").hidden = $("mode").value === "all"; };
 
 $("run").onclick = async () => {
@@ -79,8 +93,14 @@ $("run").onclick = async () => {
       show(`Shortest path (${steps} step${steps === 1 ? "" : "s"}): ` + data.path.join(" → "), "ok");
     } else show(`No path from ${start} to ${end}`, "err");
   } else {
-    if (data.ok) show(`${data.count} path${data.count === 1 ? "" : "s"} from ${start} to ${end}`, "ok");
-    else show("Cycle detected: cannot count paths", "err");
+    if (!data.ok) return show("Cycle detected: cannot count paths", "err");
+    const more = data.count > data.paths.length ? ` (showing first ${data.paths.length})` : "";
+    show(`${data.count} path${data.count === 1 ? "" : "s"} from ${start} to ${end}${more}`, "ok");
+    for (const p of data.paths) {
+      const li = document.createElement("li");
+      li.textContent = p.join(" → ");
+      $("paths").appendChild(li);
+    }
   }
 };
 

@@ -20,6 +20,7 @@ uv run uvicorn app:app --reload
 Open http://127.0.0.1:8000. On the page you can:
 - see the current tasks and the tasks after each one;
 - edit the graph as JSON and click **Save**;
+- generate a random graph (choose the node count, tick **with cycle** to add one);
 - pick a mode, enter the start task (and end task), and click **Run**.
 
 The graph is kept in memory and resets to the default when the server restarts.
@@ -36,61 +37,107 @@ Running `A` gives `A → B → C → D` (D waits for both B and C).
 |---|---|---|
 | **Run all** (`all`, default) | start | start `A` → `A → B → C → D`; `false` if a cycle is reachable |
 | **Shortest path** (`shortest`) | start, end | `A` to `D` → `A → B → D` (fewest steps; ties follow list order); no path → `null`. Works through cycles. |
-| **Count paths** (`count`) | start, end | `A` to `D` → `2`; no path → `0`; `false` if a cycle is reachable from the start |
+| **Count paths** (`count`) | start, end | `A` to `D` → `2`, listing each route: `A → B → D`, `A → C → D` (first 100 listed); no path → `0`; `false` if a cycle is reachable from the start |
 
 ## Example graphs
-Copy a graph into the editor, click **Save**, enter the start task, and click **Run**.
-All 10 live in [`examples.json`](examples.json), and `tests/test_examples.py` checks each one gives the result shown.
+Copy a graph into the editor, click **Save**, then try each mode with the start and end shown.
+All 12 live in [`examples.json`](examples.json). `tests/test_examples.py` and `scripts/e2e.py` check every mode of every example.
 
-**1. Single task** — start `A` → A
+**1. Single task** (start `A`, end `A`)
 ```json
 {"A": []}
 ```
+- run all: A
+- shortest: A
+- count: 1: A
 
-**2. Chain** — start `A` → A → B → C → D
+**2. Chain** (start `A`, end `D`)
 ```json
 {"A": ["B"], "B": ["C"], "C": ["D"], "D": []}
 ```
+- run all: A → B → C → D
+- shortest: A → B → C → D
+- count: 1: A → B → C → D
 
-**3. Diamond (D waits for both B and C)** — start `A` → A → B → C → D
+**3. Diamond (D waits for both B and C)** (start `A`, end `D`)
 ```json
 {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
 ```
+- run all: A → B → C → D
+- shortest: A → B → D
+- count: 2: A → B → D; A → C → D
 
-**4. Fan-out** — start `A` → A → B → C → D
+**4. Fan-out** (start `A`, end `D`)
 ```json
 {"A": ["B", "C", "D"], "B": [], "C": [], "D": []}
 ```
+- run all: A → B → C → D
+- shortest: A → D
+- count: 1: A → D
 
-**5. Build pipeline** — start `checkout` → checkout → install → lint → test → build → deploy
+**5. Build pipeline** (start `checkout`, end `deploy`)
 ```json
 {"checkout": ["install"], "install": ["lint", "test"], "lint": ["build"], "test": ["build"], "build": ["deploy"], "deploy": []}
 ```
+- run all: checkout → install → lint → test → build → deploy
+- shortest: checkout → install → lint → build → deploy
+- count: 2: checkout → install → lint → build → deploy; checkout → install → test → build → deploy
 
-**6. Short and long path to the same task (E waits for D)** — start `A` → A → B → C → D → E
+**6. Short and long path to the same task (E waits for D)** (start `A`, end `E`)
 ```json
 {"A": ["B", "E"], "B": ["C"], "C": ["D"], "D": ["E"], "E": []}
 ```
+- run all: A → B → C → D → E
+- shortest: A → E
+- count: 2: A → B → C → D → E; A → E
 
-**7. Start in the middle (X and A do not run)** — start `B` → B → C → D
+**7. Start in the middle (X and A do not run)** (start `B`, end `D`)
 ```json
 {"X": ["A"], "A": ["B"], "B": ["C", "D"], "C": [], "D": []}
 ```
+- run all: B → C → D
+- shortest: B → D
+- count: 1: B → D
 
-**8. Cycle that the start cannot reach is ignored** — start `A` → A → B
+**8. Cycle that the start cannot reach is ignored** (start `A`, end `B`)
 ```json
 {"A": ["B"], "B": [], "X": ["Y"], "Y": ["X"]}
 ```
+- run all: A → B
+- shortest: A → B
+- count: 1: A → B
 
-**9. Self-loop: cannot complete** — start `A` → Cycle detected: cannot complete
+**9. Self-loop: cannot complete (shortest path still works)** (start `A`, end `B`)
 ```json
 {"A": ["B"], "B": ["B"]}
 ```
+- run all: cycle, cannot complete
+- shortest: A → B
+- count: cycle, cannot count
 
-**10. Three-task cycle: cannot complete** — start `A` → Cycle detected: cannot complete
+**10. Three-task cycle: cannot complete (shortest path still works)** (start `A`, end `C`)
 ```json
 {"A": ["B"], "B": ["C"], "C": ["A"]}
 ```
+- run all: cycle, cannot complete
+- shortest: A → B → C
+- count: cycle, cannot count
+
+**11. 3x3 grid, each task goes right and down** (start `A`, end `I`)
+```json
+{"A": ["B", "D"], "B": ["C", "E"], "C": ["F"], "D": ["E", "G"], "E": ["F", "H"], "F": ["I"], "G": ["H"], "H": ["I"], "I": []}
+```
+- run all: A → B → D → C → E → G → F → H → I
+- shortest: A → B → C → F → I
+- count: 6: A → B → C → F → I; A → B → E → F → I; A → B → E → H → I; A → D → E → F → I; A → D → E → H → I; A → D → G → H → I
+
+**12. No route: the end comes before the start** (start `C`, end `A`)
+```json
+{"A": ["B"], "B": ["C"], "C": []}
+```
+- run all: C
+- shortest: no path
+- count: 0
 
 ## API
 | Method | Path | Body | Response |
@@ -99,7 +146,8 @@ All 10 live in [`examples.json`](examples.json), and `tests/test_examples.py` ch
 | `PUT` | `/graph` | the graph JSON | the saved graph, or `422` if it is malformed |
 | `POST` | `/run` | `{"start": "A"}` or `{"start": "A", "mode": "all"}` | `{"ok": true, "order": [...]}`, or `{"ok": false, "order": null}` on a cycle |
 | `POST` | `/run` | `{"start": "A", "mode": "shortest", "end": "D"}` | `{"ok": true, "path": [...]}`, or `{"ok": false, "path": null}` if there is no path |
-| `POST` | `/run` | `{"start": "A", "mode": "count", "end": "D"}` | `{"ok": true, "count": 2}`, or `{"ok": false, "count": null}` on a cycle |
+| `POST` | `/run` | `{"start": "A", "mode": "count", "end": "D"}` | `{"ok": true, "count": 2, "paths": [["A","B","D"], ["A","C","D"]]}` (at most 100 paths), or `{"ok": false, "count": null, "paths": null}` on a cycle |
+| `POST` | `/graph/random` | `{"nodes": 8, "density": 0.3, "seed": 1, "cycle": false}` (all optional) | the new random graph, which is also saved; `422` if `nodes` is not 1–50 or `density` not 0–1 |
 
 `/run` returns `404` for an unknown start or end task, and `422` for a malformed request (bad JSON, unknown mode, or `shortest`/`count` without `end`).
 
@@ -107,6 +155,14 @@ Example:
 ```bash
 curl -X POST http://127.0.0.1:8000/run -H 'Content-Type: application/json' -d '{"start": "A"}'
 ```
+
+## Random graphs
+`graphgen.py` makes random graphs for testing. Every task is reachable from `A`. Without `--cycle` there is no cycle; with it there is always one reachable from `A`.
+```bash
+uv run python graphgen.py --nodes 10 --density 0.3 --seed 1          # prints JSON
+uv run python graphgen.py --nodes 10 --seed 1 --cycle
+```
+The same generator is on the page (**Generate**) and in the API (`POST /graph/random`).
 
 ## Run the tests
 ```bash
@@ -116,14 +172,26 @@ uv run pytest tests/test_runner.py   # core logic only
 ```
 - `tests/test_runner.py`: the core logic for all three modes. It covers graph shapes, multiple paths, cycles, large graphs, random graphs checked against Python's `graphlib` and against brute-force path listing, and invalid input.
 - `tests/test_api.py`: the HTTP API, including invalid JSON and `null` input.
-- `tests/test_examples.py`: the 10 example graphs above give their stated results.
+- `tests/test_examples.py`: every example above gives its stated result in every mode.
+- `tests/test_graphgen.py`: the random graph generator.
+- `tests/test_e2e_script.py`: a short run of the e2e script below.
+
+## End-to-end test
+`scripts/e2e.py` starts the real app on a free port and drives it over HTTP. It checks every example in every mode. It then checks random graphs (a third with a cycle) in every mode, against independent checkers that share no code with `runner.py`: Python's `graphlib` and brute-force route listing. Last, it checks error responses and the page.
+```bash
+uv run python scripts/e2e.py                 # ~1s, exit code 0 on success
+uv run python scripts/e2e.py --rounds 300 --seed 7
+uv run python scripts/e2e.py --url http://127.0.0.1:8000   # test a running app (overwrites its graph)
+```
 
 ## Project layout
 ```
-runner.py           core logic: run, shortest_path, count_paths
+runner.py           core logic: run, shortest_path, count_paths, list_paths
+graphgen.py         random graph generator (also a CLI)
 app.py              FastAPI app
 static/index.html   the web page
-examples.json       10 example graphs with expected results
+examples.json       example graphs with expected results for every mode
+scripts/e2e.py      end-to-end test against the real app
 tests/              unit tests
 doc/                spec and plan
 ```

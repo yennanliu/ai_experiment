@@ -3,12 +3,14 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 
-from runner import count_paths, run, shortest_path
+from graphgen import random_graph
+from runner import count_paths, list_paths, run, shortest_path
 
 DEFAULT_GRAPH = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
 INDEX = Path(__file__).parent / "static" / "index.html"
+MAX_PATHS = 100  # count mode lists at most this many paths
 
 app = FastAPI(title="Task Runner")
 graph: dict[str, list[str]] = {}
@@ -32,6 +34,13 @@ class RunRequest(BaseModel):
         if self.mode != "all" and self.end is None:
             raise ValueError(f"mode '{self.mode}' needs an end node")
         return self
+
+
+class RandomRequest(BaseModel):
+    nodes: int = Field(8, ge=1, le=50)
+    density: float = Field(0.3, ge=0, le=1)
+    seed: int | None = None
+    cycle: bool = False
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -66,4 +75,12 @@ def run_task(req: RunRequest) -> dict:
         path = shortest_path(graph, req.start, req.end)
         return {"ok": path is not None, "path": path}
     count = count_paths(graph, req.start, req.end)
-    return {"ok": count is not False, "count": None if count is False else count}
+    if count is False:
+        return {"ok": False, "count": None, "paths": None}
+    return {"ok": True, "count": count, "paths": list_paths(graph, req.start, req.end, MAX_PATHS)}
+
+
+@app.post("/graph/random")
+def put_random_graph(req: RandomRequest | None = None) -> dict[str, list[str]]:
+    req = req or RandomRequest()
+    return put_graph(random_graph(req.nodes, req.density, req.seed, req.cycle))
