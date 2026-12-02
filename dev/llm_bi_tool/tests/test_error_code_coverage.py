@@ -22,6 +22,7 @@ OWNERS = {
     "check": ["tests/unit/test_checks.py"],
     "store": ["tests/unit/test_versions.py", "tests/api/test_api.py"],
     "request": ["tests/api/test_api.py"],
+    "llm": ["tests/unit/test_orchestrator.py", "tests/api/test_chat.py"],
 }
 
 

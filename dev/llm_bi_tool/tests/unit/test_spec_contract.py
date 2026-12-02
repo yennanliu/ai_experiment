@@ -73,4 +73,5 @@ def test_enumerations_match_the_contract():
 def test_golden_specs_parse():
     cases = yaml.safe_load((ROOT / "tests" / "golden" / "nl_cases.yaml").read_text())["cases"]
     for case in cases:
-        QuerySpec.model_validate(case["spec"])
+        if case["spec"] is not None:  # intents without a query (list, open, delete, ...)
+            QuerySpec.model_validate(case["spec"])

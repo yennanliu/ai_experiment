@@ -126,10 +126,10 @@ class QueryService:
         self.max_rows = max_rows
         self.timeout_s = timeout_s
 
-    def run(self, spec: dict) -> dict:
+    def run(self, spec: dict, user_text: str | None = None, intent: str | None = None) -> dict:
         started = time.monotonic()
         entry = {"status": "ok", "row_count": None, "sql_text": None, "query_spec": spec,
-                 "duration_ms": 0, "error_code": None, "error_stage": None}
+                 "duration_ms": 0, "error_code": None, "error_stage": None, "user_text": user_text, "intent": intent}
         try:
             result = self._run(spec, entry)
             entry["row_count"] = result["row_count"]

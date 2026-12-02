@@ -52,7 +52,7 @@ def build_data_db(path: Path, fixture_db_path: Path) -> Path:
     return path
 
 
-def make_client(tmp_path: Path, fixture_db_path: Path) -> TestClient:
+def make_client(tmp_path: Path, fixture_db_path: Path, llm=None) -> TestClient:
     semantic = tmp_path / "semantic"
     semantic.mkdir()
     shutil.copy(FIXTURES / "model.yaml", semantic / "model.yaml")
@@ -63,7 +63,7 @@ def make_client(tmp_path: Path, fixture_db_path: Path) -> TestClient:
         semantic_dir=semantic,
         static_dir=tmp_path / "no_static",
     )
-    return TestClient(create_app(settings, now=Ticking()))
+    return TestClient(create_app(settings, now=Ticking(), llm=llm))
 
 
 def services(client: TestClient):
