@@ -23,3 +23,12 @@ test('read-only versions and previews have no CSV item', async ({ page, mockApi 
   await expect(main.getByRole('status').filter({ hasText: 'Viewing version' })).toBeVisible();
   await expect(main.getByRole('button', { name: 'Chart menu' })).toHaveCount(0);
 });
+
+test('CSV error → toast', async ({ page, mockApi }) => {
+  mockApi.use('get_chart_csv', 'err_chart_not_found');
+  await page.goto('/#/reports/1');
+  const card = page.getByRole('main').locator('.chart-card[data-chart-id="c_7f3a"]');
+  await card.getByRole('button', { name: 'Chart menu' }).click();
+  await card.getByRole('menuitem', { name: 'Download CSV' }).click();
+  await expect(page.getByRole('alert')).toContainText(loadExample('get_chart_csv', 'err_chart_not_found').response.errors[0].message);
+});
