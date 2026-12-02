@@ -16,6 +16,10 @@ CODES = json.loads((ROOT / "contract" / "error_codes.json").read_text())["codes"
 
 OWNERS = {
     "validate": ["tests/unit/test_validator.py"],
+    "guard": ["tests/unit/test_guard.py", "tests/integration/test_executor.py"],
+    "execute": ["tests/integration/test_executor.py"],
+    "compile": ["tests/integration/test_query_service.py"],
+    "check": ["tests/unit/test_checks.py"],
 }
 
 
