@@ -30,3 +30,11 @@ def test_api_routes_win_over_static(tmp_path):
 def test_starts_without_static_dir(tmp_path):
     client = TestClient(create_app(Settings(static_dir=tmp_path / "missing")))
     assert client.get("/api/health").status_code == 200
+
+
+def test_app_factory_reads_env(monkeypatch, tmp_path):
+    from llm_bi.main import app_factory
+
+    monkeypatch.setenv("STATIC_DIR", str(tmp_path))
+    app = app_factory()
+    assert app.state.settings.static_dir == tmp_path

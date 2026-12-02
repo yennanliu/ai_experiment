@@ -44,3 +44,12 @@ def test_seed_overwrites_existing_file(tmp_path):
     path.write_text("not a database")
     seed(path, rng_seed=42)
     assert sqlite3.connect(path).execute("SELECT COUNT(*) FROM orders").fetchone()[0] > 0
+
+
+def test_cli_writes_requested_path(tmp_path, capsys):
+    from scripts.seed_sample_db import main
+
+    out = tmp_path / "nested" / "x.db"
+    main(["--out", str(out), "--seed", "7"])
+    assert out.is_file()
+    assert str(out) in capsys.readouterr().out
