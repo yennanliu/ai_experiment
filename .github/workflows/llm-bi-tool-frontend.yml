@@ -1,0 +1,61 @@
+# Frontend CI for dev/llm_bi_tool (doc/plan.md §7, doc/plan_frontend.md).
+name: llm-bi-tool frontend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dev/llm_bi_tool/static/**'
+      - 'dev/llm_bi_tool/tests/frontend/**'
+      - 'dev/llm_bi_tool/contract/**'
+      - '.github/workflows/llm-bi-tool-frontend.yml'
+  pull_request:
+    paths:
+      - 'dev/llm_bi_tool/static/**'
+      - 'dev/llm_bi_tool/tests/frontend/**'
+      - 'dev/llm_bi_tool/contract/**'
+      - '.github/workflows/llm-bi-tool-frontend.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: dev/llm_bi_tool
+
+jobs:
+  frontend-unit:
+    name: frontend-unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test 'tests/frontend/unit/**/*.test.js'
+
+  frontend-ui:
+    name: frontend-ui
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dev/llm_bi_tool/tests/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dev/llm_bi_tool/tests/frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            dev/llm_bi_tool/tests/frontend/playwright-report/
+            dev/llm_bi_tool/tests/frontend/test-results/
+          if-no-files-found: ignore

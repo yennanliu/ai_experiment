@@ -19,7 +19,7 @@
 
 | Kind | What | Tool | Command |
 |---|---|---|---|
-| **Unit** | Pure logic modules: API client, state, formatting, chart-config building, diff rendering text, error-message mapping | Node's built-in test runner (Node ≥ 20, zero packages) | `node --test tests/frontend/unit/` |
+| **Unit** | Pure logic modules: API client, state, formatting, chart-config building, diff rendering text, error-message mapping | Node's built-in test runner (Node ≥ 20, zero packages) | `node --test 'tests/frontend/unit/**/*.test.js'` |
 | **UI** | Real browser, DOM behaviour, user flows | Playwright for Node (`@playwright/test`, dev-only) with the API mocked via `page.route()` from `contract/examples/` | `cd tests/frontend && npx playwright test` |
 
 To keep unit tests fast and DOM-free, code is split into:

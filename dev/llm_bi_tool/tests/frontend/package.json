@@ -1,0 +1,14 @@
+{
+  "name": "llm-bi-frontend-tests",
+  "private": true,
+  "type": "module",
+  "description": "Test-only tooling for static/. Nothing here is served to the browser.",
+  "scripts": {
+    "test:unit": "node --test 'unit/**/*.test.js'",
+    "test:ui": "playwright test",
+    "dev": "node dev_server.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
