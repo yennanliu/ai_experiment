@@ -1,0 +1,1 @@
+SELECT DATE(orders.created_at, 'weekday 0', '-6 days') AS week, SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue FROM orders WHERE orders.created_at >= :start AND orders.created_at < :end GROUP BY 1 ORDER BY week ASC NULLS LAST LIMIT 1000

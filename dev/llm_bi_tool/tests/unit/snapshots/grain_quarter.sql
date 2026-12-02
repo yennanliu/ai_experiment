@@ -1,0 +1,1 @@
+SELECT PRINTF('%s-%02d-01', STRFTIME('%Y', orders.created_at), ((CAST(STRFTIME('%m', orders.created_at) AS INTEGER) - 1) / 3) * 3 + 1) AS quarter, SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue FROM orders WHERE orders.created_at >= :start AND orders.created_at < :end GROUP BY 1 ORDER BY quarter ASC NULLS LAST LIMIT 1000

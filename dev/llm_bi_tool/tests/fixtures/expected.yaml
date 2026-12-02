@@ -1,0 +1,150 @@
+# Hand-computed answers for tests/fixtures/build.sql (B3, tech design §13).
+# Worked out from the 21 fixture orders by hand, NOT by running the compiler.
+# now = 2026-12-02 10:00 +08:00. Rows are compared order-insensitively;
+# money compared to 0.01. String dimensions show NULL as "(unknown)".
+#
+# Paid orders (id customer region amount date):
+#  1 Alice North 100     2025-12-31   |  11 Finn  north 700     2026-05-20
+#  2 Bob   South 250     2026-01-01   |  12 Alice North 150     2026-06-30
+#  3 Alice North 80      2026-01-15   |  13 Bob   South 90      2026-08-01
+#  5 Carol East  1200    2026-02-28   |  15 Alice North 1999.99 2026-09-30
+#  6 guest -     60      2026-03-03   |  16 Dan   North 500     2026-10-31
+#  8 Dan   North NULL    2026-03-31   |  17 Eve   -     2000    2026-11-01
+#  9 Bob   South 2500    2026-04-01   |  19 Finn  north 330     2026-11-30
+# 10 Eve   -     40      2026-04-15   |  20 Bob   South 410     2026-12-01
+#                                     |  21 Carol East  55      2024-02-29
+# Not paid: 4 cancelled 500, 7 refunded 300, 14 cancelled 75, 18 refunded 120 (guest)
+# Paid revenue total = 10464.99 over 17 paid orders.
+
+cases:
+  - id: revenue_total
+    spec: {metrics: [revenue]}
+    rows: [[10464.99]]
+
+  - id: three_metrics_total
+    spec: {metrics: [revenue, order_count, aov]}
+    rows: [[10464.99, 17, 615.587647]]   # 10464.99 / 17
+
+  - id: revenue_by_region
+    spec: {metrics: [revenue, order_count], dimensions: [region]}
+    rows:
+      - [North, 2829.99, 6]       # Alice 100+80+150+1999.99, Dan NULL+500
+      - [north, 1030, 2]          # Finn 700+330
+      - [South, 3250, 4]          # Bob 250+2500+90+410
+      - [East, 1255, 2]           # Carol 1200+55 (cancelled 500, 75 excluded)
+      - ["(unknown)", 2100, 3]    # guest 60, Eve 40+2000 (refunded 120 excluded)
+
+  - id: revenue_last_3_months
+    spec: {metrics: [revenue], time: {grain: month, range: last_3_months}}
+    rows:
+      - ["2026-09-01", 1999.99]
+      - ["2026-10-01", 500]
+      - ["2026-11-01", 2330]      # 2000 + 330; refunded 120 excluded; Dec 1 order outside
+
+  - id: revenue_by_status
+    spec: {metrics: [revenue, order_count], dimensions: [status]}
+    rows:
+      - [paid, 10464.99, 17]
+      - [cancelled, null, 0]      # no paid rows: revenue NULL, count 0
+      - [refunded, null, 0]
+
+  - id: order_count_by_price_band
+    spec: {metrics: [order_count, revenue], dimensions: [price_band]}
+    rows:
+      - [small, 10, 1565]         # 100 250 80 60 40 150 90 330 410 55
+      - [medium, 4, 4399.99]      # 1200 700 1999.99 500 (500 is medium)
+      - [large, 2, 4500]          # 2500 2000 (2000 is large)
+      - ["(unknown)", 1, null]    # order 8, NULL amount
+    # cancelled 500 / 75 and refunded 300 / 120 rows fall in small/medium groups
+    # but add nothing; they don't create new groups.
+
+  - id: items_sold_by_category
+    spec: {metrics: [items_sold], dimensions: [product_category]}
+    rows:
+      - [tools, 10]               # Widget 2+2, Gadget 1+5
+      - [toys, 8]                 # Gizmo 1+4+3
+
+  - id: items_sold_by_region
+    spec: {metrics: [items_sold], dimensions: [region]}
+    rows:
+      - [North, 2]                # order 1
+      - [South, 5]                # orders 2, 9
+      - [East, 6]                 # order 5
+      - [north, 2]                # order 11
+      - ["(unknown)", 3]          # order 17 (Eve)
+
+  - id: customers_by_region
+    spec: {metrics: [customer_count], dimensions: [region]}
+    rows: [[North, 2], [South, 1], [East, 1], [north, 1], ["(unknown)", 1]]
+
+  - id: customers_by_signup_year
+    spec: {metrics: [customer_count], time: {grain: year}}
+    rows: [["2024-01-01", 1], ["2025-01-01", 1], ["2026-01-01", 4]]
+
+  - id: avg_orders_per_customer
+    spec: {metrics: [avg_orders_per_customer]}
+    rows: [[2.666667]]            # paid orders 4,4,2,2,2,2 over 6 customers
+
+  - id: revenue_by_cohort
+    spec: {metrics: [revenue], dimensions: [cohort_month]}
+    rows:
+      - ["2025-12", 2329.99]      # Alice
+      - ["2026-01", 3250]         # Bob
+      - ["2024-02", 1255]         # Carol (first paid order on the leap day)
+      - ["2026-03", 500]          # Dan
+      - ["2026-04", 2040]         # Eve
+      - ["2026-05", 1030]         # Finn
+      - ["(unknown)", 60]         # guest order 6 (+ refunded 18)
+
+  - id: revenue_south_or_east
+    spec: {metrics: [revenue], filters: [{field: region, op: in, values: [South, East]}]}
+    rows: [[4505]]
+
+  - id: revenue_lowercase_north_exact
+    spec: {metrics: [revenue], filters: [{field: region, op: "=", values: [north]}]}
+    rows: [[1030]]
+
+  - id: revenue_not_south
+    spec: {metrics: [revenue], filters: [{field: region, op: "!=", values: [South]}]}
+    rows: [[5114.99]]             # North 2829.99 + north 1030 + East 1255; NULL region excluded (SQL !=)
+
+  - id: revenue_region_unknown
+    spec: {metrics: [revenue], filters: [{field: region, op: is_null}]}
+    rows: [[2100]]
+
+  - id: revenue_amount_between
+    spec: {metrics: [revenue], filters: [{field: order_amount, op: between, values: [100, 500]}]}
+    rows: [[1740]]                # 100 250 150 330 410 500 (inclusive)
+
+  - id: revenue_by_week_month_boundary
+    spec: {metrics: [revenue], time: {grain: week, range: {start: "2026-11-23", end: "2026-12-07"}}}
+    rows: [["2026-11-30", 740]]   # Mon 23:59:59 order 19 (330) + Tue order 20 (410); refunded 18 is earlier
+
+  - id: revenue_by_year_with_leap_day
+    spec: {metrics: [revenue], time: {grain: year}}
+    rows: [["2024-01-01", 55], ["2025-01-01", 100], ["2026-01-01", 10309.99]]
+
+  - id: revenue_by_quarter_this_year
+    spec: {metrics: [revenue], time: {grain: quarter, range: this_year}}
+    rows:
+      - ["2026-01-01", 1590]      # 250 80 1200 60 (+ NULL)
+      - ["2026-04-01", 3390]      # 2500 40 700 150
+      - ["2026-07-01", 2089.99]   # 90 1999.99 (no July orders)
+      - ["2026-10-01", 3240]      # 500 2000 330 410
+
+  - id: revenue_by_month_across_month_end
+    spec: {metrics: [revenue], time: {grain: month, range: {start: "2026-03-01", end: "2026-05-01"}}}
+    rows: [["2026-03-01", 60], ["2026-04-01", 2540]]   # 23:59:59 Mar 31 (NULL) stays in March; 00:00 Apr 1 in April
+
+  - id: revenue_by_day_year_boundary
+    spec: {metrics: [revenue], time: {grain: day, range: {start: "2025-12-31", end: "2026-01-02"}}}
+    rows: [["2025-12-31", 100], ["2026-01-01", 250]]
+
+  - id: empty_month
+    spec: {metrics: [revenue], time: {grain: month, range: {start: "2026-07-01", end: "2026-08-01"}}}
+    rows: []
+
+  - id: top_2_regions
+    spec: {metrics: [revenue], dimensions: [region], sort: [{field: revenue, dir: desc}], limit: 2}
+    ordered: true
+    rows: [[South, 3250], [North, 2829.99]]

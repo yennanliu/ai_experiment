@@ -1,0 +1,1 @@
+SELECT COALESCE(CASE WHEN orders.amount IS NULL THEN NULL WHEN orders.amount < 500 THEN 'small' WHEN orders.amount < 2000 THEN 'medium' ELSE 'large' END, '(unknown)') AS price_band, COUNT(DISTINCT CASE WHEN orders.status = 'paid' THEN orders.id END) AS order_count FROM orders GROUP BY 1 ORDER BY order_count DESC LIMIT 1000

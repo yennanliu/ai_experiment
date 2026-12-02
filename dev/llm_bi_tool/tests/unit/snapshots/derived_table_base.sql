@@ -1,0 +1,1 @@
+WITH customer_stats AS (SELECT customer_id, MIN(created_at) AS first_order_at, COUNT(*) AS paid_orders, SUM(amount) AS lifetime_value FROM orders WHERE status = 'paid' AND NOT customer_id IS NULL GROUP BY customer_id) SELECT AVG(customer_stats.paid_orders) AS avg_orders_per_customer FROM customer_stats LIMIT 1000

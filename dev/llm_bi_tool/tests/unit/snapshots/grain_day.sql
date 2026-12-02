@@ -1,0 +1,1 @@
+SELECT DATE(orders.created_at) AS day, SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue FROM orders WHERE orders.created_at >= :start AND orders.created_at < :end GROUP BY 1 ORDER BY day ASC NULLS LAST LIMIT 1000

@@ -1,0 +1,1 @@
+SELECT STRFTIME('%Y-%m-01', orders.created_at) AS month, COALESCE(customers.region, '(unknown)') AS region, SUM(CASE WHEN orders.status = 'paid' THEN orders.amount END) AS revenue FROM orders LEFT JOIN customers ON orders.customer_id = customers.id WHERE orders.created_at >= :start AND orders.created_at < :end GROUP BY 1, 2 ORDER BY month ASC NULLS LAST LIMIT 1000

@@ -1,0 +1,1 @@
+SELECT COALESCE(customers.region, '(unknown)') AS region, SUM(CASE WHEN orders.status = 'paid' THEN order_items.quantity END) AS items_sold FROM order_items LEFT JOIN orders ON order_items.order_id = orders.id LEFT JOIN customers ON orders.customer_id = customers.id GROUP BY 1 ORDER BY items_sold DESC LIMIT 1000
