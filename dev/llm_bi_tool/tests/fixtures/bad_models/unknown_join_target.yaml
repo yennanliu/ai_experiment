@@ -1,0 +1,10 @@
+version: 1
+tables:
+  orders:
+    primary_key: id
+    joins:
+      shops: { on: "orders.shop_id = shops.id", type: many_to_one }
+metrics:
+  revenue:
+    table: orders
+    sql: "SUM(orders.amount)"

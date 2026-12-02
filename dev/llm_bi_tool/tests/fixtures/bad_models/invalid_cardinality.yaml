@@ -1,0 +1,12 @@
+version: 1
+tables:
+  orders:
+    primary_key: id
+    joins:
+      customers: { on: "orders.customer_id = customers.id", type: many_to_many }
+  customers:
+    primary_key: id
+metrics:
+  revenue:
+    table: orders
+    sql: "SUM(orders.amount)"

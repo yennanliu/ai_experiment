@@ -1,0 +1,21 @@
+version: 1
+tables:
+  a:
+    primary_key: id
+    joins:
+      b: { on: "a.b_id = b.id", type: many_to_one }
+      c: { on: "a.c_id = c.id", type: many_to_one }
+  b:
+    primary_key: id
+    joins:
+      d: { on: "b.d_id = d.id", type: many_to_one }
+  c:
+    primary_key: id
+    joins:
+      d: { on: "c.d_id = d.id", type: many_to_one }
+  d:
+    primary_key: id
+metrics:
+  a_count:
+    table: a
+    sql: "COUNT(a.id)"

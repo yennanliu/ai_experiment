@@ -53,5 +53,11 @@ jobs:
           --cov=llm_bi --cov=scripts --cov-branch
           --cov-report=term-missing:skip-covered
           --cov-fail-under=90
+      - name: Core-layer coverage gates (semantic/, sql/ >= 95%)
+        run: |
+          uv run coverage report --include='src/llm_bi/semantic/*' --fail-under=95
+          if ls src/llm_bi/sql/*.py >/dev/null 2>&1; then
+            uv run coverage report --include='src/llm_bi/sql/*' --fail-under=95
+          fi
       - name: Sample DB seeds
         run: uv run python scripts/seed_sample_db.py --out /tmp/sample.db
