@@ -108,6 +108,8 @@ AI 把「寫」的成本降低，把「讀」和「判斷」的比重拉高：
 | 第 3 週 | 練 review：請 AI 生成一段有 bug 的程式碼（自己不看 bug 提示），自己找出來 |
 | 第 4 週 | 模擬面試：找朋友當面試官，全程 think aloud；AI Engineer 加練一個小型 RAG / agent |
 
+現成的 30 分鐘練習題（Rate Limiter、Load Balancer、LRU Cache、連線遊戲、DAG 排程器）見 [AI Coding 自我練習](ai_coding_practice_cases_zh-TW.md)。
+
 每次練完回答三個問題：
 1. AI 在哪裡錯了？我是怎麼發現的？
 2. 哪個 prompt 浪費最多時間？怎麼寫會更好？
