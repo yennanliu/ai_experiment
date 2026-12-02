@@ -1,9 +1,12 @@
 import { VERSION } from './lib/version.js';
 import { createApi } from './lib/api.js';
 import { createStore } from './lib/state.js';
+import { h } from './views/dom.js';
 import { renderShell } from './views/shell.js';
 import { renderReportList } from './views/report_list.js';
 import { createReportView } from './views/report_view.js';
+import { createEditor } from './views/report_toolbar.js';
+import { renderTrash } from './views/trash.js';
 import { showError } from './views/toast.js';
 
 document.documentElement.dataset.version = VERSION;
@@ -11,22 +14,45 @@ document.documentElement.dataset.version = VERSION;
 const api = createApi((...a) => fetch(...a));
 const store = createStore();
 const areas = renderShell(document.getElementById('app'));
-const reportView = createReportView(areas.canvas, { api, store });
 
-function routeReportId() {
+let reportView;
+const editor = createEditor({
+  api, store, getView: () => reportView,
+  onDeleted: () => { location.hash = '#/'; },
+});
+reportView = createReportView(areas.canvas, {
+  api, store, toolbar: () => editor.toolbar(), menuFor: (c) => editor.menuFor(c),
+});
+
+function parseRoute() {
   const m = location.hash.match(/^#\/reports\/(\d+)/);
-  return m ? Number(m[1]) : null;
+  if (m) return { name: 'report', id: Number(m[1]) };
+  if (location.hash.startsWith('#/trash')) return { name: 'trash' };
+  return { name: 'home' };
 }
 
 function drawList() {
-  renderReportList(areas.sidebar, { reports: store.get('reports'), currentId: routeReportId() });
+  const r = parseRoute();
+  renderReportList(areas.sidebar, {
+    reports: store.get('reports'),
+    currentId: r.name === 'report' ? r.id : null,
+    extra: h('div', { class: 'sidebar__actions' },
+      h('button', { type: 'button', class: 'btn btn--primary', onclick: () => editor.newReport() }, 'New report'),
+      h('a', { href: '#/trash', class: 'sidebar__link', 'aria-current': r.name === 'trash' ? 'page' : false }, 'Trash')),
+  });
 }
 
 function route() {
   drawList();
-  const id = routeReportId();
-  if (id === null) reportView.close();
-  else if (reportView.report?.id !== id) reportView.open(id);
+  const r = parseRoute();
+  if (r.name === 'report') {
+    if (reportView.report?.id !== r.id) reportView.open(r.id);
+  } else if (r.name === 'trash') {
+    reportView.close();
+    renderTrash(areas.canvas, { api, store });
+  } else {
+    reportView.close();
+  }
 }
 
 store.subscribe('reports', drawList);
@@ -44,4 +70,4 @@ async function loadReports() {
 route();
 loadReports();
 
-export { api, store, areas, reportView };
+export { api, store, areas, reportView, editor };
