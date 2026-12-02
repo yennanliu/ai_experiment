@@ -145,7 +145,7 @@ One GitHub Actions workflow, jobs in parallel:
 |---|---|
 | `contract` | `uv run pytest tests/contract` |
 | `backend` | `uv run pytest tests/unit tests/integration tests/api --cov=llm_bi --cov-fail-under=…` |
-| `frontend-unit` | `node --test tests/frontend/unit/` |
+| `frontend-unit` | `node --test 'tests/frontend/unit/**/*.test.js'` |
 | `frontend-ui` | `cd tests/frontend && npm ci && npx playwright install --with-deps chromium && npx playwright test` |
 | `e2e` (from I1) | `cd tests/e2e && npm ci && npx playwright test` |
 | `golden` (manual trigger) | `uv run pytest -m llm` |
