@@ -143,3 +143,16 @@ pre.sql { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius
 .preview__note { margin-top: 8px; font-size: .9rem; }
 .preview__note--saved { color: #2e7d32; }
 .preview__note--failed { color: var(--danger); }
+
+/* F7: metric catalog */
+.catalog__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.catalog__search { width: 100%; max-width: 420px; font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.catalog__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.catalog-item { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.catalog-item p { margin: 4px 0; }
+.catalog-item__head { display: flex; align-items: center; gap: 8px; }
+.catalog-item__head .btn { margin-left: auto; }
+.catalog-item__name { margin: 0; font-size: 1rem; font-family: ui-monospace, monospace; }
+.catalog-item--unavailable { opacity: .6; background: var(--bg); }
+.catalog-item__reason { color: var(--warn); font-size: .85rem; }
+.catalog-item .sql { font-size: .8rem; white-space: pre-wrap; }

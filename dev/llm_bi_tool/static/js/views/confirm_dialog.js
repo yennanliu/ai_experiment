@@ -43,6 +43,17 @@ export function openDialog({ title, message = null, fields = [], confirmLabel = 
     h('div', { class: 'dialog__actions' }, cancelBtn, okBtn));
     const dialog = h('dialog', { class: 'dialog', 'aria-labelledby': `${id}-title` }, form);
     dialog.addEventListener('cancel', (e) => { e.preventDefault(); finish(null); });
+    // showModal() makes the page inert, but Tab can still leave for the browser UI: wrap it.
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const items = [...dialog.querySelectorAll('button, input, select, textarea, [href]')]
+        .filter((x) => !x.disabled && !x.hidden);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items.at(-1);
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
 
     let done = false;
     function finish(value) {
