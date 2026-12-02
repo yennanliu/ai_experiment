@@ -217,3 +217,14 @@ def test_validate_is_pure(fixture_model):
     original = {"metrics": ["sales"], "time": {"range": "last_3_months"}}
     run(fixture_model, spec)
     assert spec == original
+
+
+def test_all_time_without_grain_is_no_time(fixture_model):
+    model = fixture_model
+    # Found in the real-LLM golden run: the model sends range "all_time" for "units sold by category",
+    # and items_sold (order_items) has no time column.
+    v = validate({"metrics": ["items_sold"], "dimensions": ["product_category"], "time": {"range": "all_time"}}, model, NOW)
+    assert v.time is None and "time" not in v.to_spec_dict()
+    with pytest.raises(ValidationFailed) as exc:
+        validate({"metrics": ["items_sold"], "time": {"grain": "month", "range": "all_time"}}, model, NOW)
+    assert [e.code for e in exc.value.errors] == ["no_time_column"]

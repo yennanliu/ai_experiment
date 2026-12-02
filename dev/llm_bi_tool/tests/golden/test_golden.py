@@ -57,7 +57,8 @@ def test_golden(case, llm, sample_model):
     detail = f"intent {act.intent}"
     if ok and case["spec"] is not None:
         got = normalized(to_query_spec(act.query_spec) if act.query_spec else {}, sample_model)
-        ok = got == normalized(case["spec"], sample_model)
+        # also_ok: other readings of an ambiguous question that are just as right
+        ok = any(got == normalized(s, sample_model) for s in [case["spec"], *case.get("also_ok", [])])
         detail += f", spec {'matches' if ok else got}"
     RESULTS.append((case["id"], ok, detail))
     assert ok, detail

@@ -45,6 +45,8 @@ cases:
     question: "revenue by customer cohort month"
     intent: create_chart
     spec: {metrics: [revenue], dimensions: [cohort_month]}
+    also_ok:  # cohorts in time order
+      - {metrics: [revenue], dimensions: [cohort_month], sort: [{field: cohort_month, dir: asc}]}
 
   # --- more query shapes ----------------------------------------------------
   - id: aov_by_region
@@ -83,6 +85,8 @@ cases:
     question: "revenue in East and West, by month, last 3 months"
     intent: create_chart
     spec: {metrics: [revenue], filters: [{field: region, op: in, values: [East, West]}], time: {grain: month, range: last_3_months}}
+    also_ok:  # one line per region is an equally fair reading
+      - {metrics: [revenue], dimensions: [region], filters: [{field: region, op: in, values: [East, West]}], time: {grain: month, range: last_3_months}}
   - id: revenue_excluding_north
     question: "revenue by region excluding North"
     intent: create_chart

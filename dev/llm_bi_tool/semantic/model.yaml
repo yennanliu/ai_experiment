@@ -55,7 +55,7 @@ dimensions:
     table: orders
     sample_values: true
   price_band:
-    description: "Order size band"
+    description: "Order size band by amount: small (< 500 TWD), medium (500 to 1,999), large (2,000 and up)"
     table: orders
     sql: |
       CASE WHEN orders.amount IS NULL THEN NULL

@@ -305,7 +305,9 @@ def validate(spec: dict, model: SemanticModel, now: datetime) -> ValidatedSpec:
                 errors.append(SpecError("invalid_time_range", f"The time range {start} to {end} is empty or reversed.", "time.range"))
                 ok = False
         table = model.tables.get(base) if base else None
-        if base is not None:
+        if ok and not grain and start is None and end is None:
+            table = None  # "all time" with no grain is no time at all: fine on tables without a time column
+        if table is not None:
             if not table.time_column:
                 errors.append(SpecError("no_time_column", f"{base} has no time column, so a time grain or range can't be used here.", "time"))
                 ok = False
