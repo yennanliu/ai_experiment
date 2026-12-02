@@ -59,5 +59,7 @@ jobs:
           if ls src/llm_bi/sql/*.py >/dev/null 2>&1; then
             uv run coverage report --include='src/llm_bi/sql/*' --fail-under=95
           fi
+      - name: Store coverage gate (store/ >= 90%)
+        run: uv run coverage report --include='src/llm_bi/store/*' --fail-under=90
       - name: Sample DB seeds
         run: uv run python scripts/seed_sample_db.py --out /tmp/sample.db

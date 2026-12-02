@@ -130,14 +130,16 @@ class QueryService:
                  "duration_ms": 0, "error_code": None, "error_stage": None}
         try:
             result = self._run(spec, entry)
+            entry["row_count"] = result["row_count"]
         except QueryFailed as failure:
             first = failure.errors[0]
-            entry.update(status=failure.status, error_code=first["code"], error_stage=first["stage"])
+            entry.update(status=failure.status, error_code=first["code"], error_stage=first["stage"],
+                         error=first["message"])
             raise
         finally:
+            # Written last and complete: a persistent log stores a copy, not a reference.
             entry["duration_ms"] = int((time.monotonic() - started) * 1000)
             self.log.add(entry)
-        entry["row_count"] = result["row_count"]
         result["duration_ms"] = entry["duration_ms"]
         return result
 
