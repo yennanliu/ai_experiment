@@ -1,0 +1,45 @@
+# Golden NL cases (tech design §13). Each expected spec must validate against
+# the sample semantic model (checked offline in CI); the opt-in real-LLM run
+# (B7, `pytest -m llm`) checks that the question maps to this spec.
+# B7 grows this to >= 40 cases covering every intent and query shape.
+cases:
+  - id: revenue_by_region_last_3_months
+    question: "monthly revenue by region for the last 3 months"
+    intent: create_chart
+    spec: {metrics: [revenue], dimensions: [region], time: {grain: month, range: last_3_months}}
+  - id: orders_last_week
+    question: "how many orders last week?"
+    intent: ask_metric
+    spec: {metrics: [order_count], time: {range: last_week}}
+  - id: aov_this_month
+    question: "what's our average order value this month"
+    intent: ask_metric
+    spec: {metrics: [aov], time: {range: this_month}}
+  - id: sales_alias
+    question: "sales by status this year"
+    intent: create_chart
+    spec: {metrics: [sales], dimensions: [status], time: {range: this_year}}
+  - id: top_categories
+    question: "top 5 product categories by units sold"
+    intent: create_chart
+    spec: {metrics: [items_sold], dimensions: [product_category], sort: [{field: items_sold, dir: desc}], limit: 5}
+  - id: north_weekly
+    question: "weekly revenue in the North region over the last 8 weeks"
+    intent: create_chart
+    spec: {metrics: [revenue], filters: [{field: region, op: "=", values: [North]}], time: {grain: week, range: last_8_weeks}}
+  - id: large_orders
+    question: "number of large orders by quarter this year"
+    intent: create_chart
+    spec: {metrics: [order_count], filters: [{field: price_band, op: "=", values: [large]}], time: {grain: quarter, range: this_year}}
+  - id: revenue_mom
+    question: "monthly revenue with change vs previous month, last 12 months"
+    intent: create_chart
+    spec: {metrics: [revenue], time: {grain: month, range: last_12_months}, transforms: [{type: period_over_period, metric: revenue}]}
+  - id: region_share
+    question: "share of revenue by region last quarter"
+    intent: create_chart
+    spec: {metrics: [revenue], dimensions: [region], time: {range: last_quarter}, transforms: [{type: pct_of_total, metric: revenue}]}
+  - id: cohort_revenue
+    question: "revenue by customer cohort month"
+    intent: create_chart
+    spec: {metrics: [revenue], dimensions: [cohort_month]}
