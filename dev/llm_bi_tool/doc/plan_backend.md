@@ -36,7 +36,7 @@
 
 ## B1 — Semantic layer loader
 
-**Goal:** load and check `model.yaml` (tech design §3.1–6.3.3, tech design §3.7).
+**Goal:** load and check `model.yaml` (tech design §3.1–3.3, §3.7).
 
 **Tests first** (`tests/unit/test_semantic_loader.py`, `tests/fixtures/model.yaml`, `tests/fixtures/bad_models/*.yaml`)
 - Valid fixture model loads: tables, joins with cardinality, derived tables, dimensions (with inferred/declared type), metrics (incl. ratio), aliases.

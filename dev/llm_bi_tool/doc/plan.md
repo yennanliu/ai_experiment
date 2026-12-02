@@ -108,7 +108,7 @@ contract/
 
 **Goal:** frontend and backend run together with no mocks.
 
-**Build (test first):** `tests/e2e/` — Playwright tests (`pytest-playwright`) against the real app (`uvicorn` on the seeded sample DB) with a **scripted fake LLM** (`LLM_PROVIDER=fake`, responses from `tests/e2e/llm_script.yaml`) so runs are deterministic. One opt-in run with the real LLM.
+**Build (test first):** `tests/e2e/` — Playwright for Node tests (`@playwright/test`, in `tests/e2e/`, own `package.json`) against the real app (`uvicorn` on the seeded sample DB) with a **scripted fake LLM** (`LLM_PROVIDER=fake`, responses from `tests/e2e/llm_script.yaml`) so runs are deterministic. One opt-in run with the real LLM.
 
 | Scenario | Checks |
 |---|---|
@@ -146,6 +146,6 @@ One GitHub Actions workflow, jobs in parallel:
 | `contract` | `uv run pytest tests/contract` |
 | `backend` | `uv run pytest tests/unit tests/integration tests/api --cov=llm_bi --cov-fail-under=…` |
 | `frontend-unit` | `node --test tests/frontend/unit/` |
-| `frontend-ui` | `uv run playwright install --with-deps chromium && uv run pytest tests/frontend/ui` |
-| `e2e` (from I1) | `uv run pytest tests/e2e` |
+| `frontend-ui` | `cd tests/frontend && npm ci && npx playwright install --with-deps chromium && npx playwright test` |
+| `e2e` (from I1) | `cd tests/e2e && npm ci && npx playwright test` |
 | `golden` (manual trigger) | `uv run pytest -m llm` |
