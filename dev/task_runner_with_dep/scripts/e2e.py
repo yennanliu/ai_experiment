@@ -13,7 +13,7 @@ Checks, in every mode (all / shortest / count):
      independent oracles: graphlib for cycles, brute-force route listing for
      shortest path, path count and the path list;
   3. error handling (404 / 422) and the web page.
-The oracles below share no code with runner.py.
+The oracles (oracles.py, shared with the unit tests) share no code with runner.py.
 """
 
 import argparse
@@ -25,11 +25,11 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_PATHS = 100  # must match app.MAX_PATHS
+sys.path.insert(0, str(ROOT))
+from oracles import has_cycle, is_path, reachable, simple_paths  # noqa: E402  shared with the unit tests
 
 
 # ---------- HTTP ----------
@@ -80,41 +80,7 @@ class Client:
         return data
 
 
-# ---------- independent oracles ----------
-
-def reachable(g, start):
-    seen, todo = {start}, [start]
-    while todo:
-        for n in g.get(todo.pop(), []):
-            if n not in seen:
-                seen.add(n)
-                todo.append(n)
-    return seen
-
-
-def has_cycle(g, start):
-    sub = {n: g.get(n, []) for n in reachable(g, start)}
-    try:
-        tuple(TopologicalSorter(sub).static_order())
-        return False
-    except CycleError:
-        return True
-
-
-def simple_paths(g, start, end):
-    out, stack = [], [[start]]
-    while stack:
-        p = stack.pop()
-        if p[-1] == end:
-            out.append(p)
-            continue
-        stack.extend(p + [n] for n in set(g.get(p[-1], [])) if n not in p)
-    return out
-
-
-def is_path(g, p, start, end):
-    return p[0] == start and p[-1] == end and all(b in g.get(a, []) for a, b in zip(p, p[1:]))
-
+# ---------- checks against the oracles ----------
 
 def check_all(g, start, data):
     if has_cycle(g, start):
@@ -140,12 +106,13 @@ def check_shortest(g, start, end, data):
 
 def check_count(g, start, end, data):
     if has_cycle(g, start):
-        assert data == {"ok": False, "count": None, "paths": None}, data
+        assert data == {"ok": False, "count": None, "paths": None, "truncated": False}, data
         return
     expected = simple_paths(g, start, end)
     assert data["ok"] and data["count"] == len(expected), f"count {data['count']} != {len(expected)}"
     got = data["paths"]
-    assert len(got) == min(len(expected), MAX_PATHS)
+    assert data["truncated"] == (len(got) < len(expected)), "truncated flag is wrong"
+    assert got and len(got) <= len(expected) if expected else got == []
     assert len({tuple(p) for p in got}) == len(got), "duplicate path"
     assert all(is_path(g, p, start, end) for p in got), "invalid path"
 
@@ -159,8 +126,8 @@ def phase_examples(c: Client) -> int:
         s, e = ex["start"], ex["end"]
         exp_all = {"ok": ex["all"] is not False, "order": ex["all"] or None}
         exp_short = {"ok": ex["shortest"] is not None, "path": ex["shortest"]}
-        exp_count = ({"ok": False, "count": None, "paths": None} if ex["count"] is False
-                     else {"ok": True, "count": ex["count"], "paths": ex["paths"][:MAX_PATHS]})
+        exp_count = ({"ok": False, "count": None, "paths": None, "truncated": False} if ex["count"] is False
+                     else {"ok": True, "count": ex["count"], "paths": ex["paths"], "truncated": False})
         for mode, exp in [("all", exp_all), ("shortest", exp_short), ("count", exp_count)]:
             got = c.run(s) if mode == "all" else c.run(s, mode, e)  # check each call before the next
             assert got == exp, f"{ex['name']} [{mode}]: expected {dump(exp)}"

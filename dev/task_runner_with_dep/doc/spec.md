@@ -16,11 +16,11 @@ A graph maps each task to the tasks that run after it. `"A": ["B"]` means A runs
 |---|---|---|---|
 | `all` (default) | start | run order, start first: `A, B, C, D`. A task runs once every task pointing to it has run. | `false` |
 | `shortest` | start, end | the path with the fewest steps: `A, B, D`. `null` if there is none. | still works |
-| `count` | start, end | the number of routes (`2`) plus the first 100 routes | `false` |
+| `count` | start, end | the number of routes (`2`) plus the first 100 routes, and whether the list was cut off | `false` |
 
 ### API
-- `GET /graph`, `PUT /graph`: read or replace the in-memory graph (`422` if malformed).
-- `POST /run`: see Modes. Returns `404` for an unknown start or end, and `422` for a malformed request.
+- `GET /graph`, `PUT /graph`: read or replace the in-memory graph (`422` if malformed, `413` above 1,000 tasks or 10,000 edges).
+- `POST /run`: see Modes. Any task named in the graph can be a start or end. Returns `404` for an unknown start or end, and `422` for a malformed request. Typed responses, documented at `/docs`.
 - `POST /graph/random`: generate and save a random graph (`nodes` 1–50, `density`, `seed`, `cycle`).
 
 ### UI (`static/index.html`)
@@ -32,15 +32,15 @@ Lists the tasks, edits and saves the graph as JSON, generates random graphs, run
 - `scripts/e2e.py`: starts the app and checks the examples, random graphs and error cases over HTTP, against checkers that share no code with the app. `-v` prints every input graph and output.
 
 ## Known issues (fix next)
-1. `count` can take a very long time when there are many dead-end routes, because listing routes explores all of them.
-2. `all` rejects a start task that appears only in another task's list, while `shortest` and `count` accept such a task as an end.
-3. The graph is one global dict. It is not safe if a run and a save happen at the same time, and it is not shared between server processes.
-4. `PUT /graph` has no size limit.
+1. The graph is one global dict. It is not safe if a run and a save happen at the same time, and it is not shared between server processes.
+2. Test runs show a deprecation warning from Starlette's test client about `httpx`.
+
+Fixed: slow `count` on graphs with many dead-end routes; tasks only listed in another task's list now work as a start; graph size limit (`413` above 1,000 tasks or 10,000 edges); `count` checks and orders the graph once; typed API responses; e2e script shares the test checkers; page favicon, task suggestions and a prompt before replacing the graph.
 
 ## Roadmap (not built)
 | Item | Notes |
 |---|---|
-| Restructure the code | Split into `models` (Pydantic request and response types), `service` (the graph algorithms, today's `runner.py`), `store` (a graph storage interface) and `api` (the routes). The later items plug into the store or the service. |
+| Restructure the code | Partly done: `models.py` (request and response types), `runner.py` (the graph algorithms), `app.py` (routes). Still to do: a `store` interface for the graph, so the later items can plug in. |
 | Save and load graphs in a DB | A `GraphStore` interface with an in-memory version (today's behavior) and a DB version (SQLite first, then Postgres). Each graph gets an id and a name. |
 | Run history | Store each run: graph id and version, mode, input, result and time. Add `GET /runs` to list them. Needs the DB. |
 | User login, accounts, auth | Accounts with token- or session-based auth; each graph and run has an owner. Needs the DB. |

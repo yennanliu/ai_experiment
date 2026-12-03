@@ -121,18 +121,18 @@ def test_mode_shortest_through_cycle(client):
 
 def test_mode_count(client):
     r = client.post("/run", json={"start": "A", "mode": "count", "end": "D"})
-    assert r.json() == {"ok": True, "count": 2, "paths": [["A", "B", "D"], ["A", "C", "D"]]}
+    assert r.json() == {"ok": True, "count": 2, "paths": [["A", "B", "D"], ["A", "C", "D"]], "truncated": False}
 
 
 def test_mode_count_zero(client):
     r = client.post("/run", json={"start": "D", "mode": "count", "end": "A"})
-    assert r.json() == {"ok": True, "count": 0, "paths": []}
+    assert r.json() == {"ok": True, "count": 0, "paths": [], "truncated": False}
 
 
 def test_mode_count_cycle(client):
     client.put("/graph", json={"A": ["B"], "B": ["A", "C"], "C": []})
     r = client.post("/run", json={"start": "A", "mode": "count", "end": "C"})
-    assert r.json() == {"ok": False, "count": None, "paths": None}
+    assert r.json() == {"ok": False, "count": None, "paths": None, "truncated": False}
 
 
 def test_end_can_be_a_node_only_listed_as_next(client):
@@ -167,18 +167,14 @@ def test_index_page_has_mode_picker(client):
 
 
 def test_index_page_script_parses():
-    """A syntax error in the page script silently breaks the whole UI."""
-    import shutil
-    import subprocess
+    """A syntax error in the page script silently breaks the whole UI (V8 via mini-racer, no Node needed)."""
+    import json
 
-    node = shutil.which("node")
-    if node is None:
-        pytest.skip("node not installed")
-    html = (app_module.INDEX).read_text(encoding="utf-8")
+    from py_mini_racer import MiniRacer
+
+    html = app_module.INDEX.read_text(encoding="utf-8")
     script = html.split("<script>")[1].split("</script>")[0]
-    r = subprocess.run([node, "-e", "new Function(require('fs').readFileSync(0, 'utf8'))"],
-                       input=script, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
+    MiniRacer().eval(f"new Function({json.dumps(script)})")  # raises on a syntax error
 
 
 # ---------- count lists paths ----------
@@ -193,6 +189,7 @@ def test_count_paths_capped(client):
     data = client.post("/run", json={"start": "n0", "mode": "count", "end": "n30"}).json()
     assert data["count"] == 2 ** 30
     assert len(data["paths"]) == app_module.MAX_PATHS
+    assert data["truncated"] is True
 
 
 # ---------- random graph ----------
@@ -231,3 +228,93 @@ def test_random_graph_bad_request(client, body):
 def test_index_page_has_random_button(client):
     html = client.get("/").text
     assert 'id="random"' in html and 'id="randomNodes"' in html and 'id="randomCycle"' in html
+
+
+# ---------- item 2: a task listed only as a next task is a known task ----------
+
+def test_start_can_be_a_node_only_listed_as_next(client):
+    client.put("/graph", json={"A": ["B"]})
+    assert client.post("/run", json={"start": "B"}).json() == {"ok": True, "order": ["B"]}
+    assert client.post("/run", json={"start": "B", "mode": "shortest", "end": "B"}).json() == {"ok": True, "path": ["B"]}
+    assert client.post("/run", json={"start": "B", "mode": "count", "end": "B"}).json()["count"] == 1
+
+
+# ---------- item 4: graph size limit ----------
+
+def test_graph_at_node_limit_is_ok(client):
+    n = app_module.MAX_NODES
+    g = {f"t{i}": [] for i in range(n)}
+    assert client.put("/graph", json=g).status_code == 200
+
+
+def test_too_many_nodes_is_413(client):
+    n = app_module.MAX_NODES
+    g = {f"t{i}": [] for i in range(n - 1)}
+    g["t0"] = ["x1", "x2"]  # nodes named only in a list count too
+    r = client.put("/graph", json=g)
+    assert r.status_code == 413 and "nodes" in r.json()["detail"]
+    assert client.get("/graph").json() == DEFAULT
+
+
+def test_too_many_edges_is_413(client):
+    g = {"A": ["B"] * (app_module.MAX_EDGES + 1), "B": []}
+    r = client.put("/graph", json=g)
+    assert r.status_code == 413 and "edges" in r.json()["detail"]
+    assert client.get("/graph").json() == DEFAULT
+
+
+# ---------- item 5: count mode does the work once ----------
+
+def test_count_mode_validates_once(client, monkeypatch):
+    import runner
+    calls = []
+    real = runner._validate
+    monkeypatch.setattr(runner, "_validate", lambda *a: calls.append(a) or real(*a))
+    client.post("/run", json={"start": "A", "mode": "count", "end": "D"})
+    assert len(calls) == 1
+
+
+def test_count_with_dead_ends_is_fast(client):
+    import time
+    g = {"S": ["n0", "END"], "END": []}
+    for i in range(25):
+        g[f"n{i}"] = [f"l{i}", f"r{i}"]
+        g[f"l{i}"] = [f"n{i+1}"]
+        g[f"r{i}"] = [f"n{i+1}"]
+    client.put("/graph", json=g)
+    t = time.perf_counter()
+    r = client.post("/run", json={"start": "S", "mode": "count", "end": "END"}).json()
+    assert r == {"ok": True, "count": 1, "paths": [["S", "END"]], "truncated": False}
+    assert time.perf_counter() - t < 1
+
+
+# ---------- item 6: typed responses in the API schema ----------
+
+def test_openapi_describes_responses(client):
+    spec = client.get("/openapi.json").json()
+    schemas = spec["components"]["schemas"]
+    for name in ["RunAllResult", "ShortestResult", "CountResult", "RunRequest", "RandomRequest"]:
+        assert name in schemas, name
+    run_schema = str(spec["paths"]["/run"]["post"]["responses"]["200"])
+    for name in ["RunAllResult", "ShortestResult", "CountResult"]:
+        assert name in run_schema
+    assert set(schemas["CountResult"]["properties"]) == {"ok", "count", "paths", "truncated"}
+
+
+# ---------- item 9: page details ----------
+
+def test_page_has_favicon(client):
+    assert 'rel="icon"' in client.get("/").text
+
+
+def test_page_suggests_task_names(client):
+    html = client.get("/").text
+    assert '<datalist id="tasks">' in html
+    assert 'list="tasks"' in html.split('id="start"')[1].split(">")[0] or 'list="tasks"' in html.split('id="start"')[0].rsplit("<", 1)[1]
+    assert 'list="tasks"' in html.split('id="end"')[0].rsplit("<", 1)[1] + html.split('id="end"')[1].split(">")[0]
+
+
+def test_page_asks_before_replacing_graph(client):
+    html = client.get("/").text
+    handler = html.split('$("random").onclick')[1].split("};")[0]
+    assert "confirm(" in handler

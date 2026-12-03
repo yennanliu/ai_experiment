@@ -143,13 +143,13 @@ All 12 live in [`examples.json`](examples.json). `tests/test_examples.py` and `s
 | Method | Path | Body | Response |
 |---|---|---|---|
 | `GET` | `/graph` | none | the current graph |
-| `PUT` | `/graph` | the graph JSON | the saved graph, or `422` if it is malformed |
+| `PUT` | `/graph` | the graph JSON | the saved graph; `422` if it is malformed; `413` above 1,000 tasks or 10,000 edges |
 | `POST` | `/run` | `{"start": "A"}` or `{"start": "A", "mode": "all"}` | `{"ok": true, "order": [...]}`, or `{"ok": false, "order": null}` on a cycle |
 | `POST` | `/run` | `{"start": "A", "mode": "shortest", "end": "D"}` | `{"ok": true, "path": [...]}`, or `{"ok": false, "path": null}` if there is no path |
-| `POST` | `/run` | `{"start": "A", "mode": "count", "end": "D"}` | `{"ok": true, "count": 2, "paths": [["A","B","D"], ["A","C","D"]]}` (at most 100 paths), or `{"ok": false, "count": null, "paths": null}` on a cycle |
+| `POST` | `/run` | `{"start": "A", "mode": "count", "end": "D"}` | `{"ok": true, "count": 2, "paths": [["A","B","D"], ["A","C","D"]], "truncated": false}` (at most 100 paths; `truncated` is true when there are more), or `{"ok": false, "count": null, "paths": null, "truncated": false}` on a cycle |
 | `POST` | `/graph/random` | `{"nodes": 8, "density": 0.3, "seed": 1, "cycle": false}` (all optional) | the new random graph, which is also saved; `422` if `nodes` is not 1–50 or `density` not 0–1 |
 
-`/run` returns `404` for an unknown start or end task, and `422` for a malformed request (bad JSON, unknown mode, or `shortest`/`count` without `end`).
+Any task in the graph can be a start or end, including one that appears only in another task's list. Full request and response schemas are at `/docs`. `/run` returns `404` for an unknown start or end task, and `422` for a malformed request (bad JSON, unknown mode, or `shortest`/`count` without `end`).
 
 Example:
 ```bash
@@ -173,6 +173,7 @@ uv run pytest tests/test_runner.py   # core logic only
 - `tests/test_runner.py`: the core logic for all three modes. It covers graph shapes, multiple paths, cycles, large graphs, random graphs checked against Python's `graphlib` and against brute-force path listing, and invalid input.
 - `tests/test_api.py`: the HTTP API, including invalid JSON and `null` input.
 - `tests/test_examples.py`: every example above gives its stated result in every mode.
+- `tests/test_directions.py`: every mode for every ordered pair of tasks (both directions) on many graphs, including tasks only listed, plus a check that reversing the graph mirrors the routes.
 - `tests/test_graphgen.py`: the random graph generator.
 - `tests/test_e2e_script.py`: a short run of the e2e script below.
 
@@ -188,7 +189,9 @@ On a failure it always prints the graph, the request and the response that faile
 
 ## Project layout
 ```
-runner.py           core logic: run, shortest_path, count_paths, list_paths
+runner.py           core logic: run, shortest_path, find_paths (count + routes), count_paths, list_paths
+models.py           API request and response models
+oracles.py          independent checkers shared by the tests and the e2e script
 graphgen.py         random graph generator (also a CLI)
 app.py              FastAPI app
 static/index.html   the web page

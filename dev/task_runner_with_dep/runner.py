@@ -1,18 +1,23 @@
-"""Run a task and every task after it, in order.
+"""Graph algorithms for the task runner.
 
-Edge meaning: graph["A"] = ["B"] means A runs first, then B.
+Edge meaning: graph["A"] = ["B"] means A runs first, then B. A task that is
+only named in a list (not a key) has no tasks after it.
+
+Public functions check their input once, then call the unchecked helpers.
 """
 
 from collections import deque
-from collections.abc import Iterator
 from itertools import islice
 
+Graph = dict[str, list[str]]
 
-def _validate(graph, start) -> None:
+
+def _validate(graph, *names) -> None:
     if not isinstance(graph, dict):
         raise ValueError("graph must be a dict of node -> list of next nodes")
-    if not isinstance(start, str):
-        raise ValueError("start must be a string")
+    for name in names:
+        if not isinstance(name, str):
+            raise ValueError(f"node name must be a string: {name!r}")
     for node, nexts in graph.items():
         if not isinstance(node, str):
             raise ValueError(f"node name must be a string: {node!r}")
@@ -23,31 +28,20 @@ def _validate(graph, start) -> None:
                 raise ValueError(f"next node of {node!r} must be a string: {nxt!r}")
 
 
-def run(graph: dict[str, list[str]], start: str) -> list[str] | bool:
-    """Return the run order (start first), or False if a reachable cycle exists.
-
-    Kahn's algorithm on the part of the graph reachable from start: a task runs
-    once every task pointing to it has run. Ties keep list order. No recursion,
-    so long chains are fine.
-    """
-    _validate(graph, start)
-
-    # 1. collect every task reachable from start
-    reachable = {start}
-    todo = [start]
+def _order(graph: Graph, start: str) -> list[str] | bool:
+    """Kahn's algorithm on the part reachable from start; False on a cycle."""
+    reachable, todo = {start}, [start]
     while todo:
         for nxt in graph.get(todo.pop(), []):
             if nxt not in reachable:
                 reachable.add(nxt)
                 todo.append(nxt)
 
-    # 2. count incoming edges inside the reachable part
     indegree = dict.fromkeys(reachable, 0)
     for node in reachable:
         for nxt in graph.get(node, []):
             indegree[nxt] += 1
 
-    # 3. run tasks whose incoming edges are all done
     order: list[str] = []
     ready = deque([start] if indegree[start] == 0 else [])
     while ready:
@@ -57,20 +51,22 @@ def run(graph: dict[str, list[str]], start: str) -> list[str] | bool:
             indegree[nxt] -= 1
             if indegree[nxt] == 0:
                 ready.append(nxt)
-
-    # 4. tasks left over are stuck in a cycle
-    return order if len(order) == len(reachable) else False
+    return order if len(order) == len(reachable) else False  # leftovers are stuck in a cycle
 
 
-def shortest_path(graph: dict[str, list[str]], start: str, end: str) -> list[str] | None:
+def run(graph: Graph, start: str) -> list[str] | bool:
+    """Run order from start (start first; a task runs once every task pointing to it
+    has run; ties keep list order), or False if a cycle is reachable from start."""
+    _validate(graph, start)
+    return _order(graph, start)
+
+
+def shortest_path(graph: Graph, start: str, end: str) -> list[str] | None:
     """Fewest-steps path from start to end (BFS; ties keep list order), or None.
 
     Cycles are fine here: a shortest path never repeats a node.
     """
-    _validate(graph, start)
-    if not isinstance(end, str):
-        raise ValueError("end must be a string")
-
+    _validate(graph, start, end)
     parent: dict[str, str | None] = {start: None}
     queue = deque([start])
     while queue:
@@ -88,46 +84,51 @@ def shortest_path(graph: dict[str, list[str]], start: str, end: str) -> list[str
     return None
 
 
-def count_paths(graph: dict[str, list[str]], start: str, end: str) -> int | bool:
-    """Number of different routes from start to end, or False on a reachable cycle.
-
-    Walks the run order from run(): each node passes its route count on to the
-    nodes after it. Duplicate edges count once.
-    """
-    if not isinstance(end, str):
-        raise ValueError("end must be a string")
-    order = run(graph, start)
+def find_paths(graph: Graph, start: str, end: str,
+               limit: int | None = None) -> tuple[int, list[list[str]]] | bool:
+    """(number of routes, the first `limit` routes in list order) from start to end,
+    or False if a cycle is reachable from start. Duplicate edges count once."""
+    _validate(graph, start, end)
+    order = _order(graph, start)
     if order is False:
         return False
 
+    # count: each task passes its number of routes on to the tasks after it
     ways = dict.fromkeys(order, 0)
     ways[start] = 1
     for node in order:
         for nxt in dict.fromkeys(graph.get(node, [])):
             ways[nxt] += ways[node]
-    return ways.get(end, 0)
+
+    # tasks that can still reach end (walk the run order backwards)
+    leads_to_end = {end} if end in ways else set()
+    for node in reversed(order):
+        if any(nxt in leads_to_end for nxt in graph.get(node, [])):
+            leads_to_end.add(node)
+
+    def routes():
+        """DFS that only enters tasks leading to end, so every branch yields a route."""
+        if start not in leads_to_end:
+            return
+        stack = [[start]]
+        while stack:
+            path = stack.pop()
+            if path[-1] == end:
+                yield path
+                continue
+            nexts = [n for n in dict.fromkeys(graph.get(path[-1], [])) if n in leads_to_end]
+            stack.extend(path + [n] for n in reversed(nexts))
+
+    return ways.get(end, 0), list(islice(routes(), limit))
 
 
-def _iter_paths(graph: dict[str, list[str]], start: str, end: str) -> Iterator[list[str]]:
-    """Yield every route from start to end, in list order (iterative DFS).
-
-    Skips nodes already on the current route, so it always terminates.
-    """
-    stack = [[start]]
-    while stack:
-        path = stack.pop()
-        if path[-1] == end:
-            yield path
-            continue
-        nexts = [n for n in dict.fromkeys(graph.get(path[-1], [])) if n not in path]
-        stack.extend(path + [n] for n in reversed(nexts))
+def count_paths(graph: Graph, start: str, end: str) -> int | bool:
+    """Number of routes from start to end, or False on a reachable cycle."""
+    result = find_paths(graph, start, end, limit=0)
+    return result if result is False else result[0]
 
 
-def list_paths(graph: dict[str, list[str]], start: str, end: str,
-               limit: int | None = None) -> list[list[str]] | bool:
-    """Every route from start to end (at most `limit`), or False on a reachable cycle."""
-    if not isinstance(end, str):
-        raise ValueError("end must be a string")
-    if run(graph, start) is False:
-        return False
-    return list(islice(_iter_paths(graph, start, end), limit))
+def list_paths(graph: Graph, start: str, end: str, limit: int | None = None) -> list[list[str]] | bool:
+    """The first `limit` routes from start to end, or False on a reachable cycle."""
+    result = find_paths(graph, start, end, limit)
+    return result if result is False else result[1]

@@ -2,46 +2,16 @@
 
 import copy
 import random
-from graphlib import CycleError, TopologicalSorter
+import time
 
 import pytest
 
-from runner import count_paths, list_paths, run, shortest_path
+import runner
+from oracles import assert_valid_order, has_cycle as has_reachable_cycle, reachable, simple_paths as all_simple_paths
+from runner import count_paths, find_paths, list_paths, run, shortest_path
 
 
-# ---------- helpers ----------
-
-def reachable(graph, start):
-    seen, stack = set(), [start]
-    while stack:
-        n = stack.pop()
-        if n not in seen:
-            seen.add(n)
-            stack.extend(graph.get(n, []))
-    return seen
-
-
-def assert_valid_order(graph, start, order):
-    """Every reachable node runs exactly once, start first, each node before the nodes after it."""
-    assert order is not False
-    assert len(order) == len(set(order)), "a node ran twice"
-    assert set(order) == reachable(graph, start)
-    assert order[0] == start
-    pos = {n: i for i, n in enumerate(order)}
-    for n in order:
-        for nxt in graph.get(n, []):
-            assert pos[n] < pos[nxt], f"{nxt} ran before {n}"
-
-
-def has_reachable_cycle(graph, start):
-    """Oracle: stdlib graphlib on the reachable subgraph."""
-    sub = {n: graph.get(n, []) for n in reachable(graph, start)}
-    try:
-        tuple(TopologicalSorter(sub).static_order())
-        return False
-    except CycleError:
-        return True
-
+# ---------- helpers: shared independent oracles ----------
 
 # Edge meaning: graph["A"] = ["B"] means A runs first, then B.
 
@@ -335,20 +305,6 @@ def test_bad_node_anywhere_in_graph_is_rejected():
 
 # ================= shortest_path(graph, start, end) =================
 
-def all_simple_paths(graph, start, end):
-    """Oracle: brute-force every path that never repeats a node."""
-    paths, stack = [], [[start]]
-    while stack:
-        path = stack.pop()
-        if path[-1] == end:
-            paths.append(path)
-            continue
-        for nxt in dict.fromkeys(graph.get(path[-1], [])):
-            if nxt not in path:
-                stack.append(path + [nxt])
-    return paths
-
-
 DIAMOND = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
 
 
@@ -620,3 +576,72 @@ def test_list_paths_random_matches_brute_force_and_count(seed):
 def test_list_paths_invalid_input(args):
     with pytest.raises(ValueError):
         list_paths(*args)
+
+
+# ================= find_paths: count + routes in one pass (items 1, 5) =================
+
+def dead_end_graph(k):
+    """S -> n0 opens 2^k routes that never reach END; S -> END (listed last) is the only real route."""
+    g = {"S": ["n0", "END"], "END": []}
+    for i in range(k):
+        g[f"n{i}"] = [f"l{i}", f"r{i}"]
+        g[f"l{i}"] = [f"n{i+1}"]
+        g[f"r{i}"] = [f"n{i+1}"]
+    g[f"n{k}"] = []
+    return g
+
+
+def test_find_paths_diamond():
+    assert find_paths(DIAMOND, "A", "D") == (2, [["A", "B", "D"], ["A", "C", "D"]])
+
+
+def test_find_paths_limit():
+    n = 9
+    graph = {str(i): [str(j) for j in range(i + 1, n)] for i in range(n)}
+    count, paths = find_paths(graph, "0", "8", limit=5)
+    assert count == 2 ** 7 and len(paths) == 5
+
+
+def test_find_paths_no_path():
+    assert find_paths(DIAMOND, "D", "A") == (0, [])
+
+
+def test_find_paths_cycle_is_false():
+    assert find_paths({"A": ["B"], "B": ["A", "C"], "C": []}, "A", "C") is False
+
+
+def test_find_paths_validates_once(monkeypatch):
+    calls = []
+    real = runner._validate
+    monkeypatch.setattr(runner, "_validate", lambda *a: calls.append(a) or real(*a))
+    find_paths(DIAMOND, "A", "D", limit=100)
+    assert len(calls) == 1
+
+
+def test_list_paths_skips_dead_ends():
+    g = dead_end_graph(25)  # 33 million dead-end routes
+    t = time.perf_counter()
+    assert list_paths(g, "S", "END", limit=100) == [["S", "END"]]
+    assert count_paths(g, "S", "END") == 1
+    assert time.perf_counter() - t < 1
+
+
+def test_list_paths_dead_ends_mixed_with_real_routes():
+    g = dead_end_graph(20)
+    g["n3"].append("END")  # 2^3 = 8 more real routes through the first 3 diamonds
+    count, paths = find_paths(g, "S", "END", limit=100)
+    assert count == 9 and len(paths) == 9
+    assert sorted(paths) == sorted(all_simple_paths(g, "S", "END"))
+
+
+@pytest.mark.parametrize("seed", range(100))
+def test_find_paths_random_matches_brute_force(seed):
+    rng = random.Random(seed)
+    n = rng.randint(1, 10)
+    graph = {str(i): [str(j) for j in range(i + 1, n) if rng.random() < 0.4] for i in range(n)}
+    a, b = str(rng.randrange(n)), str(rng.randrange(n))
+    expected = all_simple_paths(graph, a, b)
+    count, paths = find_paths(graph, a, b, limit=3)
+    assert count == len(expected)
+    assert len(paths) == min(3, len(expected))
+    assert all(p in expected for p in paths)

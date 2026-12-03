@@ -5,8 +5,16 @@ requires-python = ">=3.11"
 dependencies = ["fastapi", "uvicorn"]
 
 [dependency-groups]
-dev = ["pytest", "httpx"]
+dev = [
+    "pytest",
+    "httpx",
+    "mini-racer>=0.14.1",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+filterwarnings = [
+    # mini-racer (page script check) uses a ctypes pattern Python 3.14 warns about
+    "ignore::DeprecationWarning:py_mini_racer.*",
+]

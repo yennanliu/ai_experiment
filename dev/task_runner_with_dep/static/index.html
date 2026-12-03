@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Task Runner</title>
+<link rel="icon" href="data:,">
 <style>
   body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
   textarea { width: 100%; height: 8rem; font-family: monospace; }
@@ -31,8 +32,9 @@
   <option value="shortest">Shortest path (start → end)</option>
   <option value="count">Count paths (start → end)</option>
 </select>
-start <input id="start" value="A" size="6">
-<span id="endBox" hidden>end <input id="end" value="D" size="6"></span>
+start <input id="start" list="tasks" value="A" size="8">
+<span id="endBox" hidden>end <input id="end" list="tasks" value="D" size="8"></span>
+<datalist id="tasks"></datalist>
 <button id="run">Run</button>
 <div id="result"></div>
 <ol id="paths"></ol>
@@ -55,6 +57,16 @@ async function load() {
     li.textContent = `${node} → ${deps.length ? deps.join(", ") : "(none)"}`;
     $("nodes").appendChild(li);
   }
+  // suggest every task (keys and tasks only listed); keep start/end valid for this graph
+  const tasks = [...new Set([...Object.keys(graph), ...Object.values(graph).flat()])];
+  $("tasks").innerHTML = "";
+  for (const t of tasks) {
+    const opt = document.createElement("option");
+    opt.value = t;
+    $("tasks").appendChild(opt);
+  }
+  if (tasks.length && !tasks.includes($("start").value)) $("start").value = tasks[0];
+  if (tasks.length && !tasks.includes($("end").value)) $("end").value = tasks[tasks.length - 1];
 }
 
 $("save").onclick = async () => {
@@ -68,6 +80,7 @@ $("save").onclick = async () => {
 };
 
 $("random").onclick = async () => {
+  if (!confirm("Replace the current graph with a random one?")) return;
   const body = { nodes: Number($("randomNodes").value), cycle: $("randomCycle").checked };
   const r = await fetch("/graph/random", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) return show("Nodes must be 1 to 50", "err");
@@ -94,7 +107,7 @@ $("run").onclick = async () => {
     } else show(`No path from ${start} to ${end}`, "err");
   } else {
     if (!data.ok) return show("Cycle detected: cannot count paths", "err");
-    const more = data.count > data.paths.length ? ` (showing first ${data.paths.length})` : "";
+    const more = data.truncated ? ` (showing first ${data.paths.length})` : "";
     show(`${data.count} path${data.count === 1 ? "" : "s"} from ${start} to ${end}${more}`, "ok");
     for (const p of data.paths) {
       const li = document.createElement("li");
