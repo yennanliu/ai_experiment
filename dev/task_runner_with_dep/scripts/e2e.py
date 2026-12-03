@@ -3,6 +3,9 @@
     uv run python scripts/e2e.py                    # starts its own server
     uv run python scripts/e2e.py --rounds 200       # more random graphs
     uv run python scripts/e2e.py --url http://127.0.0.1:8000   # use a running app (its graph is overwritten)
+    uv run python scripts/e2e.py -v --rounds 2      # print every input graph and every output
+
+On a failure it always prints the graph, the request, and the response that failed.
 
 Checks, in every mode (all / shortest / count):
   1. every example in examples.json gives its expected result;
@@ -31,9 +34,24 @@ MAX_PATHS = 100  # must match app.MAX_PATHS
 
 # ---------- HTTP ----------
 
+def dump(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False)
+
+
 class Client:
-    def __init__(self, base: str):
+    def __init__(self, base: str, verbose: bool = False):
         self.base = base.rstrip("/")
+        self.verbose = verbose
+        self.graph = None  # the graph currently on the server
+        self.last = None   # (request, response) of the last /run, for failure reports
+
+    def log(self, line: str) -> None:
+        if self.verbose:
+            print(line)
+
+    def show_graph(self, title: str, g) -> None:
+        self.graph = g
+        self.log(f"\n--- {title}\ngraph: {dump(g)}")
 
     def call(self, method: str, path: str, body=None) -> tuple[int, object]:
         data = None if body is None else json.dumps(body).encode()
@@ -46,15 +64,19 @@ class Client:
         except urllib.error.HTTPError as e:
             return e.code, None
 
-    def put_graph(self, g):
+    def put_graph(self, g, title: str = ""):
         status, body = self.call("PUT", "/graph", g)
         assert status == 200, f"PUT /graph -> {status}"
+        self.show_graph(title, g)
         return body
 
     def run(self, start, mode="all", end=None):
         body = {"start": start, "mode": mode} | ({"end": end} if end is not None else {})
         status, data = self.call("POST", "/run", body)
+        self.last = (body, data if status == 200 else f"HTTP {status}")
         assert status == 200, f"POST /run {body} -> {status}"
+        args = f"start={start}" + (f" end={end}" if end is not None else "")
+        self.log(f"  {mode:<8} {args:<14} -> {dump(data)}")
         return data
 
 
@@ -133,16 +155,15 @@ def check_count(g, start, end, data):
 def phase_examples(c: Client) -> int:
     examples = json.loads((ROOT / "examples.json").read_text())
     for ex in examples:
-        c.put_graph(ex["graph"])
+        c.put_graph(ex["graph"], f"example {ex['name']}")
         s, e = ex["start"], ex["end"]
         exp_all = {"ok": ex["all"] is not False, "order": ex["all"] or None}
         exp_short = {"ok": ex["shortest"] is not None, "path": ex["shortest"]}
         exp_count = ({"ok": False, "count": None, "paths": None} if ex["count"] is False
                      else {"ok": True, "count": ex["count"], "paths": ex["paths"][:MAX_PATHS]})
-        for mode, exp, got in [("all", exp_all, c.run(s)),
-                               ("shortest", exp_short, c.run(s, "shortest", e)),
-                               ("count", exp_count, c.run(s, "count", e))]:
-            assert got == exp, f"{ex['name']} [{mode}]: got {got}, expected {exp}"
+        for mode, exp in [("all", exp_all), ("shortest", exp_short), ("count", exp_count)]:
+            got = c.run(s) if mode == "all" else c.run(s, mode, e)  # check each call before the next
+            assert got == exp, f"{ex['name']} [{mode}]: expected {dump(exp)}"
     return len(examples) * 3
 
 
@@ -156,6 +177,7 @@ def phase_random(c: Client, rounds: int, seed: int) -> tuple[int, int]:
         status, g = c.call("POST", "/graph/random", body)
         assert status == 200, f"POST /graph/random -> {status}"
         assert c.call("GET", "/graph")[1] == g, "random graph not saved"
+        c.show_graph(f"random graph {i + 1}/{rounds} {dump(body)}", g)
         cycles += has_cycle(g, "A")
         nodes = list(g)
         for start in nodes:
@@ -171,7 +193,7 @@ def phase_random(c: Client, rounds: int, seed: int) -> tuple[int, int]:
 
 
 def phase_errors(c: Client) -> int:
-    c.put_graph({"A": ["B"], "B": []})
+    c.put_graph({"A": ["B"], "B": []}, "error handling")
     cases = [
         ("POST", "/run", {"start": "Z"}, 404),
         ("POST", "/run", {"start": "A", "mode": "shortest", "end": "Z"}, 404),
@@ -184,6 +206,8 @@ def phase_errors(c: Client) -> int:
     ]
     for method, path, body, want in cases:
         status, _ = c.call(method, path, body)
+        c.last = ({"call": f"{method} {path}", "body": body}, f"HTTP {status}")
+        c.log(f"  {method} {path} {dump(body)} -> HTTP {status}")
         assert status == want, f"{method} {path} {body}: {status} != {want}"
     status, html = c.call("GET", "/")
     assert status == 200 and all(f'id="{i}"' in html for i in ["mode", "end", "run", "random", "paths"])
@@ -220,21 +244,27 @@ def main() -> int:
     ap.add_argument("--url", help="test an already running app instead of starting one")
     ap.add_argument("--rounds", type=int, default=60, help="random graphs to test")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("-v", "--verbose", action="store_true", help="print every input graph and output")
     args = ap.parse_args()
 
     proc, url = (None, args.url) if args.url else start_server()
     print(f"e2e against {url}")
     t0 = time.time()
     try:
-        c = Client(url)
+        c = Client(url, args.verbose)
         n = phase_examples(c)
-        print(f"  examples      ok  ({n} checks)")
+        print(f"{chr(10) if args.verbose else ''}  examples      ok  ({n} checks)")
         n, cycles = phase_random(c, args.rounds, args.seed)
         print(f"  random graphs ok  ({args.rounds} graphs, {cycles} with a cycle, {n} checks)")
         n = phase_errors(c)
         print(f"  errors + page ok  ({n} checks)")
     except AssertionError as e:
-        print(f"FAILED: {e}")
+        print(f"\nFAILED: {e}")
+        if c.graph is not None:
+            print(f"  graph:    {dump(c.graph)}")
+        if c.last is not None:
+            print(f"  request:  {dump(c.last[0])}")
+            print(f"  response: {c.last[1] if isinstance(c.last[1], str) else dump(c.last[1])}")
         return 1
     finally:
         if proc:

@@ -182,7 +182,9 @@ uv run pytest tests/test_runner.py   # core logic only
 uv run python scripts/e2e.py                 # ~1s, exit code 0 on success
 uv run python scripts/e2e.py --rounds 300 --seed 7
 uv run python scripts/e2e.py --url http://127.0.0.1:8000   # test a running app (overwrites its graph)
+uv run python scripts/e2e.py -v --rounds 2   # print every input graph (JSON) and every output
 ```
+On a failure it always prints the graph, the request and the response that failed.
 
 ## Project layout
 ```
