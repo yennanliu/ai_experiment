@@ -2,7 +2,7 @@
 
 A small POC: give it a start task, and it runs that task first, then every task after it, in order. If those tasks form a cycle, it returns `false` (the task cannot be completed).
 
-See [`doc/spec.md`](doc/spec.md) for the spec and [`doc/plan.md`](doc/plan.md) for the implementation plan.
+See [`doc/spec.md`](doc/spec.md) for the spec, [`doc/plan.md`](doc/plan.md) for the implementation plan, and [`doc/taskgraph_refactor.md`](doc/taskgraph_refactor.md) for why the graph is a read-only `TaskGraph`.
 
 ## Requirements
 - Python 3.11+
@@ -174,6 +174,7 @@ uv run pytest tests/test_runner.py   # core logic only
 - `tests/test_api.py`: the HTTP API, including invalid JSON and `null` input.
 - `tests/test_examples.py`: every example above gives its stated result in every mode.
 - `tests/test_taskgraph.py`: `TaskGraph` checks and copies the graph once, is read-only, and matches the shortcut functions.
+- `tests/test_concurrency.py`: real concurrent HTTP requests against a server process (runs during saves always see one whole graph). Set `TASK_RUNNER_URL` to test a server that's already running.
 - `tests/test_directions.py`: every mode for every ordered pair of tasks (both directions) on many graphs, including tasks only listed, plus a check that reversing the graph mirrors the routes.
 - `tests/test_graphgen.py`: the random graph generator.
 - `tests/test_e2e_script.py`: a short run of the e2e script below.
