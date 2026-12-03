@@ -265,12 +265,17 @@ def test_too_many_edges_is_413(client):
 
 # ---------- item 5: count mode does the work once ----------
 
-def test_count_mode_validates_once(client, monkeypatch):
+def test_run_does_not_recheck_the_graph(client, monkeypatch):
+    """The graph is checked once when saved, not on every run."""
     import runner
     calls = []
     real = runner._validate
     monkeypatch.setattr(runner, "_validate", lambda *a: calls.append(a) or real(*a))
-    client.post("/run", json={"start": "A", "mode": "count", "end": "D"})
+    for body in [{"start": "A"}, {"start": "A", "mode": "shortest", "end": "D"},
+                 {"start": "A", "mode": "count", "end": "D"}]:
+        assert client.post("/run", json=body).status_code == 200
+    assert calls == []
+    client.put("/graph", json={"A": []})
     assert len(calls) == 1
 
 
@@ -318,3 +323,68 @@ def test_page_asks_before_replacing_graph(client):
     html = client.get("/").text
     handler = html.split('$("random").onclick')[1].split("};")[0]
     assert "confirm(" in handler
+
+
+# ---------- the graph is injected as a read-only snapshot ----------
+
+def test_graph_can_be_injected(client):
+    from runner import TaskGraph
+    app_module.app.dependency_overrides[app_module.current_graph] = lambda: TaskGraph({"X": ["Y"]})
+    try:
+        assert client.post("/run", json={"start": "X"}).json() == {"ok": True, "order": ["X", "Y"]}
+        assert client.get("/graph").json() == {"X": ["Y"]}
+    finally:
+        app_module.app.dependency_overrides.clear()
+    assert client.get("/graph").json() == DEFAULT
+
+
+def test_save_swaps_in_a_new_snapshot(client):
+    before = app_module.current_graph()
+    client.put("/graph", json={"X": ["Y"]})
+    assert before.to_dict() == DEFAULT  # a run holding the old snapshot is unaffected
+    assert app_module.current_graph().to_dict() == {"X": ["Y"]}
+    assert app_module.current_graph() is not before
+
+
+def test_runs_during_saves_always_see_a_whole_graph():
+    """Threads saving and running at once: every result belongs to one of the two graphs.
+
+    (The old design, one dict that saves cleared and refilled, failed this with
+    KeyErrors and false "cycle" answers.)
+    """
+    import sys
+    import threading
+
+    from models import RunRequest
+
+    app_module.reset_graph()
+    g1 = {f"a{i}": [f"a{i+1}"] for i in range(200)}
+    g2 = {f"a{i}": [] for i in range(200)}
+    ok1 = [f"a{i}" for i in range(201)]
+    errors, results = [], []
+
+    def saver():
+        for i in range(300):
+            app_module.put_graph(g1 if i % 2 else g2)
+
+    def runner_thread():
+        try:
+            for _ in range(300):
+                res = app_module.run_task(RunRequest(start="a0"), app_module.current_graph())
+                results.append(res.order)
+        except Exception as e:  # noqa: BLE001
+            errors.append(repr(e))
+
+    app_module.put_graph(g1)
+    threads = [threading.Thread(target=saver)] + [threading.Thread(target=runner_thread) for _ in range(3)]
+    old_interval = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)  # switch threads very often to expose races
+    try:
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    finally:
+        sys.setswitchinterval(old_interval)
+    assert errors == []
+    assert all(order in (ok1, ["a0"]) for order in results)

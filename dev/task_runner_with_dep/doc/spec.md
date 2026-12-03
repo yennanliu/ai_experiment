@@ -32,15 +32,15 @@ Lists the tasks, edits and saves the graph as JSON, generates random graphs, run
 - `scripts/e2e.py`: starts the app and checks the examples, random graphs and error cases over HTTP, against checkers that share no code with the app. `-v` prints every input graph and output.
 
 ## Known issues (fix next)
-1. The graph is one global dict. It is not safe if a run and a save happen at the same time, and it is not shared between server processes.
+1. The graph lives in one server process's memory, so it is not shared between processes and is lost on restart (needs the store / DB).
 2. Test runs show a deprecation warning from Starlette's test client about `httpx`.
 
-Fixed: slow `count` on graphs with many dead-end routes; tasks only listed in another task's list now work as a start; graph size limit (`413` above 1,000 tasks or 10,000 edges); `count` checks and orders the graph once; typed API responses; e2e script shares the test checkers; page favicon, task suggestions and a prompt before replacing the graph.
+Fixed: runs and saves at the same time (the graph is now a read-only `TaskGraph` snapshot that saves swap out); slow `count` on graphs with many dead-end routes; tasks only listed in another task's list now work as a start; graph size limit (`413` above 1,000 tasks or 10,000 edges); `count` checks and orders the graph once; typed API responses; e2e script shares the test checkers; page favicon, task suggestions and a prompt before replacing the graph.
 
 ## Roadmap (not built)
 | Item | Notes |
 |---|---|
-| Restructure the code | Partly done: `models.py` (request and response types), `runner.py` (the graph algorithms), `app.py` (routes). Still to do: a `store` interface for the graph, so the later items can plug in. |
+| Restructure the code | Partly done: `models.py` (request and response types), `runner.py` (`TaskGraph`: a checked, read-only graph with the algorithms as methods), `app.py` (routes that get the current `TaskGraph` injected with `Depends`). Still to do: a `store` interface behind `current_graph()`, so the DB can plug in. |
 | Save and load graphs in a DB | A `GraphStore` interface with an in-memory version (today's behavior) and a DB version (SQLite first, then Postgres). Each graph gets an id and a name. |
 | Run history | Store each run: graph id and version, mode, input, result and time. Add `GET /runs` to list them. Needs the DB. |
 | User login, accounts, auth | Accounts with token- or session-based auth; each graph and run has an owner. Needs the DB. |

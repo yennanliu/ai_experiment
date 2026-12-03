@@ -173,6 +173,7 @@ uv run pytest tests/test_runner.py   # core logic only
 - `tests/test_runner.py`: the core logic for all three modes. It covers graph shapes, multiple paths, cycles, large graphs, random graphs checked against Python's `graphlib` and against brute-force path listing, and invalid input.
 - `tests/test_api.py`: the HTTP API, including invalid JSON and `null` input.
 - `tests/test_examples.py`: every example above gives its stated result in every mode.
+- `tests/test_taskgraph.py`: `TaskGraph` checks and copies the graph once, is read-only, and matches the shortcut functions.
 - `tests/test_directions.py`: every mode for every ordered pair of tasks (both directions) on many graphs, including tasks only listed, plus a check that reversing the graph mirrors the routes.
 - `tests/test_graphgen.py`: the random graph generator.
 - `tests/test_e2e_script.py`: a short run of the e2e script below.
@@ -189,7 +190,8 @@ On a failure it always prints the graph, the request and the response that faile
 
 ## Project layout
 ```
-runner.py           core logic: run, shortest_path, find_paths (count + routes), count_paths, list_paths
+runner.py           core logic: TaskGraph (checked once, read-only; run, shortest_path, find_paths)
+                    plus one-off shortcut functions run(graph, start), ...
 models.py           API request and response models
 oracles.py          independent checkers shared by the tests and the e2e script
 graphgen.py         random graph generator (also a CLI)

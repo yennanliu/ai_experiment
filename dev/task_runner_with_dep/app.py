@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
 from graphgen import random_graph
 from models import CountResult, Graph, RandomRequest, RunAllResult, RunRequest, ShortestResult
-from runner import find_paths, run, shortest_path
+from runner import TaskGraph
 
 DEFAULT_GRAPH: Graph = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
 INDEX = Path(__file__).parent / "static" / "index.html"
@@ -14,26 +14,25 @@ MAX_NODES = 1000    # PUT /graph limits
 MAX_EDGES = 10_000
 
 app = FastAPI(title="Task Runner")
-graph: Graph = {}
+
+# The current graph: a read-only TaskGraph. Saving swaps in a new one with a single
+# assignment, so a run that already holds the old one keeps a whole, consistent graph.
+_current = TaskGraph(DEFAULT_GRAPH)
+
+
+def current_graph() -> TaskGraph:
+    """Dependency: the graph routes work on (tests can override it)."""
+    return _current
 
 
 def reset_graph() -> None:
-    graph.clear()
-    graph.update({k: list(v) for k, v in DEFAULT_GRAPH.items()})
+    global _current
+    _current = TaskGraph(DEFAULT_GRAPH)
 
 
-reset_graph()
-
-
-def known_nodes(g: Graph) -> set[str]:
-    """Keys plus tasks named only in a list."""
-    return set(g).union(*g.values())
-
-
-def require_known(*names: str) -> None:
-    known = known_nodes(graph)
+def require_known(g: TaskGraph, *names: str) -> None:
     for name in names:
-        if name not in known:
+        if name not in g.nodes:
             raise HTTPException(404, f"unknown node: {name}")
 
 
@@ -43,19 +42,20 @@ def index() -> str:
 
 
 @app.get("/graph")
-def get_graph() -> Graph:
-    return graph
+def get_graph(g: TaskGraph = Depends(current_graph)) -> Graph:
+    return g.to_dict()
 
 
 @app.put("/graph")
 def put_graph(new: Graph) -> Graph:
-    if len(known_nodes(new)) > MAX_NODES:
+    global _current
+    g = TaskGraph(new)
+    if len(g.nodes) > MAX_NODES:
         raise HTTPException(413, f"graph has more than {MAX_NODES} nodes")
-    if sum(map(len, new.values())) > MAX_EDGES:
+    if g.edge_count > MAX_EDGES:
         raise HTTPException(413, f"graph has more than {MAX_EDGES} edges")
-    graph.clear()
-    graph.update(new)
-    return graph
+    _current = g
+    return g.to_dict()
 
 
 @app.post("/graph/random")
@@ -65,18 +65,18 @@ def put_random_graph(req: RandomRequest | None = None) -> Graph:
 
 
 @app.post("/run")
-def run_task(req: RunRequest) -> RunAllResult | ShortestResult | CountResult:
+def run_task(req: RunRequest, g: TaskGraph = Depends(current_graph)) -> RunAllResult | ShortestResult | CountResult:
     if req.mode == "all":
-        require_known(req.start)
-        order = run(graph, req.start)
+        require_known(g, req.start)
+        order = g.run(req.start)
         return RunAllResult(ok=order is not False, order=order or None)
 
-    require_known(req.start, req.end)
+    require_known(g, req.start, req.end)
     if req.mode == "shortest":
-        path = shortest_path(graph, req.start, req.end)
+        path = g.shortest_path(req.start, req.end)
         return ShortestResult(ok=path is not None, path=path)
 
-    result = find_paths(graph, req.start, req.end, MAX_PATHS)
+    result = g.find_paths(req.start, req.end, MAX_PATHS)
     if result is False:
         return CountResult(ok=False, count=None, paths=None, truncated=False)
     count, paths = result
