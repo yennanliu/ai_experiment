@@ -4,6 +4,9 @@
 
 ## Todo
 
+- Local 24/7 development/automation
+  - https://github.com/yennanliu/ai_experiment/issues/64
+
 - Agentic workflow
   - https://hinacode.app/
 
