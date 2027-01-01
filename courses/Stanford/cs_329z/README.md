@@ -26,13 +26,14 @@
 
 	- https://www.youtube.com/watch?v=_XlU4_yFNfY&list=PLVKEyLMx8AmU&index=2
 
-
+s
 	- https://www.youtube.com/watch?v=b4y3rjGpg_g&list=PLVKEyLMx8AmU&index=1
 		- done
 
 
 - 20270101
 	- https://www.youtube.com/watch?v=R7UnLuGrLBk&list=PLVKEyLMx8AmU&index=4
+	- https://www.youtube.com/watch?v=gorfUzjFmic&list=PLVKEyLMx8AmU&index=5
 
 
 
