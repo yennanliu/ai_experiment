@@ -4,6 +4,9 @@
 
 ## Todo
 
+- Try mini swe agent
+  - https://github.com/yennanliu/mini-swe-agent
+
 - Local 24/7 development/automation
   - https://github.com/yennanliu/ai_experiment/issues/64
 
