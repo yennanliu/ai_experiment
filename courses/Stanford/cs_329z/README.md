@@ -37,3 +37,8 @@ s
 
 
 
+- 20270102
+	- https://www.youtube.com/watch?v=gorfUzjFmic&list=PLVKEyLMx8AmU&index=5
+
+
+
