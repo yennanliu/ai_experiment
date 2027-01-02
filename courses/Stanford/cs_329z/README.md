@@ -44,6 +44,8 @@ s
 		- ref code
 			- https://github.com/cs329z/lecture5-frameworks
 
+	- https://www.youtube.com/watch?v=N-pz69yBvOc&list=PLVKEyLMx8AmU&index=6
+
 
 
 
