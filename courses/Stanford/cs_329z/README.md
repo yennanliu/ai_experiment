@@ -7,6 +7,8 @@
 - Video
 	- https://www.youtube.com/playlist?list=PLVKEyLMx8AmU
 
+- code
+	- https://github.com/cs329z
 
 
 ## Progress
@@ -39,6 +41,10 @@ s
 
 - 20270102
 	- https://www.youtube.com/watch?v=gorfUzjFmic&list=PLVKEyLMx8AmU&index=5
+		- ref code
+			- https://github.com/cs329z/lecture5-frameworks
+
+
 
 
 
